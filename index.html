@@ -174,6 +174,32 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 .notes{width:100%;min-height:90px;resize:vertical}
 .dfoot{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
+/* ---------- nota do alvo + modelagens ---------- */
+.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.verdict .stat .v{font-size:28px}
+.verdict .stat.main{border-color:rgba(255,42,61,.45);background:linear-gradient(180deg,rgba(255,42,61,.08),transparent)}
+.md{border:1px solid var(--line);border-radius:16px;background:var(--bg2);padding:16px}
+.md p{font-size:14px;color:var(--mut2)}
+.md .rows{display:grid;gap:8px;margin-top:14px}
+.md .row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center}
+.md .row .l{font-size:14px;display:flex;align-items:center;gap:8px}
+.md .row input{font-size:14px}
+.md .tip{font-size:13px;color:var(--amber);margin-top:10px}
+.mdsum{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;margin-bottom:12px}
+.mdsum .big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.lg{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px}
+.lg.hit{border-color:rgba(255,42,61,.55);background:var(--redbg);color:#ffd0d4}
+.lg.ok{color:var(--mut)}
+.clones{display:grid;gap:8px}
+.clone{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.clone img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#1c1c1c}
+.clone .n{font-weight:600;font-size:14.5px}
+.clone .s{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clone .pc{font-family:var(--mono);font-size:12px;text-align:right;white-space:nowrap}
+.clone.maybe{opacity:.75}
+@media(max-width:820px){.verdict{grid-template-columns:1fr}.md .row{grid-template-columns:1fr}.clone{grid-template-columns:40px minmax(0,1fr)}.clone .pc{grid-column:2;text-align:left}}
+
 /* ---------- viabilidade / tabelas ---------- */
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
@@ -325,7 +351,7 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 <section class="view wrap hide" id="v-arquivo">
   <div class="kicker">Arquivo</div>
   <h1 class="h1">A matriz e os alvos<br>que você guardou.</h1>
-  <p class="lead">Tudo fica salvo só neste navegador. A matriz nicho × país é a base para escolher os canais prioritários da Etapa 2.</p>
+  <p class="lead">Tudo fica salvo só neste navegador. A matriz nicho × país mostra onde apostar; os alvos, ordenados pela nota, mostram quais canais modelar primeiro.</p>
   <h2 class="h2">Matriz nicho × país <span class="count" id="mCount"></span><span style="flex:1"></span><button class="btn sm" id="mCsv">Copiar CSV</button><button class="btn sm" id="mClear">Limpar</button></h2>
   <div id="mOut"></div>
   <h2 class="h2">Alvos <span class="count" id="aCount"></span></h2>
@@ -693,10 +719,12 @@ function renderDossier(){
         <div class="stat"><div class="k">Mediana por vídeo longo</div><div class="v">${fmt(s.med)}</div><div class="s">últimos ${s.longs.length} longos</div></div>
         <div class="stat"><div class="k">Duração típica</div><div class="v">${s.avgDur?durLabel(Math.round(s.avgDur)):'—'}</div><div class="s">${Math.round(s.shortsShare*100)}% Shorts nos recentes</div></div>
       </div>
+      <div class="verdict" id="dVerdict"></div>
       <div class="signals">${sig(sigAge,'Idade')}${sig(sigReach,'Alcance')}${sig(sigPace,'Ritmo (90 dias)')}</div>
       <div><div class="sect"><span>Views dos últimos vídeos longos</span></div>${barChart(s.longs, s.med)}</div>
       <div><div class="sect"><span>Vídeos que mais furaram a bolha</span><span>x = views ÷ mediana do canal</span></div>
         ${s.top.length?`<div class="grid">${s.top.map(v=>vidCard({...v, subs:d.subs, mult:v.rel, chCreated:null})).join('').replace(/title="views do vídeo ÷ inscritos do canal"/g,'title="views ÷ mediana do canal"')}</div>`:'<p class="mut">Sem vídeos longos para comparar.</p>'}</div>
+      <div><div class="sect"><span>Modelagens · esse canal já foi copiado?</span><span>busca versões em outras línguas</span></div><div id="mdBox"></div></div>
       <div><div class="sect"><span>Anotações · o que funciona aqui</span></div>
         <textarea class="in notes" id="dNotes" placeholder="Ex.: abre com pergunta, narração calma, thumbnail com rosto + seta vermelha, títulos com número…">${esc(saved?.notes||'')}</textarea></div>
       <div class="dfoot">
@@ -706,11 +734,192 @@ function renderDossier(){
     </div>
   </article>`;
   $('#dOut .dossier .grid')?.querySelectorAll('[data-ch]').forEach(a=>a.removeAttribute('data-ch'));
+  renderVerdict(d, s);
+  renderModel(d, s);
   $('#dSave').onclick = () => {
     const al = LS.get('alvos',{});
-    al[d.id] = { id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, notes:$('#dNotes').value.trim(), saved:Date.now() };
+    al[d.id] = { ...(al[d.id]||{}), id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), notes:$('#dNotes').value.trim(), saved:Date.now() };
     LS.set('alvos',al); toast('Alvo salvo no Arquivo'); renderDossier();
   };
+}
+
+/* ================= NOTA DO ALVO ================= */
+// desempenho: alcance (views por inscrito), quantos vídeos furam a bolha e idade do canal
+function desempenho(d, s){
+  const reachS = s.reach==null ? .3 : clamp((Math.log10(Math.max(s.reach,1e-3))+1.3)/1.6);   // 0,05x → 0 · 2x → 1
+  const outS = s.longs.length ? clamp(s.longs.filter(v=>v.rel>=3).length/s.longs.length/.2) : 0; // 20% dos longos com 3x+ → 1
+  const age = d.created ? ageMonths(d.created) : 36;
+  const youngS = clamp(1-(age-6)/48);                                                          // até 6 meses → 1 · 54+ meses → 0
+  return Math.round(100*(.4*reachS + .4*outS + .2*youngS));
+}
+const notaFinal = (desemp, md) => md ? Math.round(.5*desemp + .5*md.inedit) : null;
+function inediLabel(n){ return n>=80 ? ['good','Inédito'] : n>=50 ? ['warn','Pouco modelado'] : ['bad','Já muito modelado']; }
+function renderVerdict(d, s){
+  const de = desempenho(d, s), md = LS.get('modelagens',{})[d.id], fin = notaFinal(de, md);
+  const box = $('#dVerdict'); if(!box) return;
+  const [ic, il] = md ? inediLabel(md.inedit) : ['',''];
+  box.innerHTML = `
+    <div class="stat main"><div class="k">Nota do alvo</div><div class="v">${fin==null?'—':fin}<span class="mut" style="font-size:15px;font-weight:500"> / 100</span></div><div class="s">${fin==null?'verifique as modelagens para fechar a nota':fin>=65?'Ótimo para modelar do zero':fin>=45?'Vale considerar':'Melhor procurar outro'}</div></div>
+    <div class="stat"><div class="k">Desempenho</div><div class="v">${de}</div><div class="s">alcance, vídeos que explodem e idade</div></div>
+    <div class="stat"><div class="k">Ineditismo</div><div class="v" style="${ic==='good'?'color:var(--ok)':ic==='warn'?'color:var(--amber)':ic==='bad'?'color:var(--red2)':''}">${md?md.inedit:'—'}</div><div class="s">${md?`${il} · ${md.likely.length} ${md.likely.length===1?'cópia provável':'cópias prováveis'}`:'ainda não verificado'}</div></div>`;
+}
+
+/* ================= MODELAGENS ================= */
+const LANGS = {pt:['Português','🇧🇷'], es:['Espanhol','🇪🇸'], en:['Inglês','🇺🇸'], fr:['Francês','🇫🇷'], de:['Alemão','🇩🇪'], it:['Italiano','🇮🇹']};
+const STOP = {
+  en:'the a an and of to in is it you that this for on with was are be my your what how why when from at by we they he she his her not but or just who has have will',
+  pt:'o a os as de do da dos das e é um uma que em no na nos nas para por com não se mais como foi seu sua eu você ele ela isso esse essa ao à quem quando porque',
+  es:'el la los las de del y es un una que en por para con no se más como fue su mi yo tú él ella esto ese esa al lo le quien cuando porque',
+  fr:'le la les de des du et est un une que en dans pour par avec ne pas se plus comme il elle ce cette au aux qui sur je tu quand pourquoi',
+  de:'der die das und ist ein eine zu in den dem des mit nicht sich auf für von im ich du er sie es wie war was auch wer wenn warum',
+  it:'il lo la i gli le di del della e è un una che in per con non si più come fu suo sua io tu lui lei questo questa al nel chi quando perché',
+};
+const STOPS = Object.fromEntries(Object.entries(STOP).map(([k,v])=>[k,new Set(v.split(' '))]));
+const deacc = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const STOPN = new Set(Object.values(STOP).join(' ').split(' ').map(deacc));
+function langScores(t){
+  const w = String(t).toLowerCase().match(/[\p{L}']+/gu) || [];
+  return Object.entries(STOPS).map(([k,set])=>[k, w.filter(x=>set.has(x)).length]).sort((a,b)=>b[1]-a[1]);
+}
+function guessLang(t){ const [[k,n]] = langScores(t); return n ? k : null; }
+// língua de um título achado numa busca: só troca a língua da busca se o título indicar outra com clareza
+function titleLang(t, searched){ const sc = langScores(t), [k,n] = sc[0], mine = (sc.find(x=>x[0]===searched)||[0,0])[1]; return n>=2 && n>mine ? k : searched; }
+const tokens = t => new Set((deacc(String(t)).match(/[a-z0-9]+/g)||[]).filter(x=>/^\d+$/.test(x) || (x.length>2 && !STOPN.has(x))));
+function overlap(a, b){ const A=tokens(a), B=tokens(b); if(!A.size||!B.size) return 0; let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size); }
+const cleanTitle = t => String(t).replace(/#[\p{L}\d_]+/gu,'').replace(/[\p{Extended_Pictographic}|]/gu,' ').replace(/\s+/g,' ').trim();
+
+const within = (pr, ms) => Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
+let trBroken = false;
+async function getTranslator(src, tgt){
+  if(src===tgt) return t=>t;
+  if(trBroken || !('Translator' in self)) return null;
+  try{
+    const av = await within(Translator.availability({sourceLanguage:src, targetLanguage:tgt}), 4000);
+    if(av==='unavailable') return null;
+    const tr = await within(Translator.create({sourceLanguage:src, targetLanguage:tgt}), av==='available'?6000:25000);
+    return t => within(tr.translate(t), 6000);
+  }catch{ trBroken = true; return null; }
+}
+let mdPlan = null;
+function renderModel(d, s){
+  const box = $('#mdBox'); if(!box) return;
+  const md = LS.get('modelagens',{})[d.id];
+  if(md){ box.innerHTML = modelResult(md); bindModelResult(d, s); return; }
+  if(mdPlan && mdPlan.id===d.id){ box.innerHTML = modelPlanUI(mdPlan); bindModelPlan(d, s); return; }
+  const refs = s.top.slice(0,8);
+  if(refs.length < 2){ box.innerHTML = '<div class="md"><p>Esse canal tem poucos vídeos longos para comparar.</p></div>'; return; }
+  const src = guessLang(refs.map(v=>v.title).join(' ')) || 'en';
+  const sel = LS.get('mdLangs', Object.keys(LANGS));
+  box.innerHTML = `<div class="md">
+    <p>O Sorge pega os vídeos que mais explodiram neste canal, traduz os títulos e procura no YouTube canais <b>mais novos</b> com vídeos iguais em outras línguas. Assim você sabe se a ideia já foi modelada, em quais línguas e quantas vezes. Canal bom e ainda não modelado é o alvo ideal.</p>
+    <div class="f" style="margin-top:14px"><label>Línguas para verificar · canal original em ${esc(LANGS[src]?.[0]||src)}</label>
+      <div class="chips" id="mdLangs">${Object.entries(LANGS).map(([k,[n,f]])=>`<span class="chip${sel.includes(k)?' on':''}" data-l="${k}" role="checkbox" aria-checked="${sel.includes(k)}" tabindex="0">${f} ${n}${k===src?' (mesma língua)':''}</span>`).join('')}</div></div>
+    <div class="formfoot"><span class="mut grow" id="mdCost"></span><button class="btn outline-red" id="mdPrep">Preparar buscas <span class="arr">→</span></button></div></div>`;
+  const cost = () => { const n=$$('#mdLangs .chip.on').length; $('#mdCost').textContent = n ? `${n} ${n>1?'línguas':'língua'} · ≈ ${fmtInt(n*102)} unidades de cota` : 'Escolha pelo menos uma língua'; };
+  $$('#mdLangs .chip').forEach(ch=>{ const tog=()=>{ ch.classList.toggle('on'); ch.setAttribute('aria-checked', ch.classList.contains('on')); LS.set('mdLangs', $$('#mdLangs .chip.on').map(c=>c.dataset.l)); cost(); };
+    ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
+  cost();
+  $('#mdPrep').onclick = async () => {
+    const langs = $$('#mdLangs .chip.on').map(c=>c.dataset.l);
+    if(!langs.length){ toast('Escolha pelo menos uma língua'); return; }
+    const btn=$('#mdPrep'); btn.disabled=true; btn.textContent='Traduzindo…';
+    const titles = refs.map(v=>cleanTitle(v.title));
+    let auto = true;
+    const rows = [];
+    for(const L of langs){
+      const tr = await getTranslator(src, L);
+      if(!tr) auto = false;
+      const tt = [];
+      for(const t of titles){ try{ tt.push(tr ? await tr(t) : t); }catch{ tt.push(t); auto=false; } }
+      rows.push({L, refs:tt, q:tt.slice(0,2).join(' | ')});
+    }
+    mdPlan = {id:d.id, src, auto, rows, origRefs: refs.map(v=>({id:v.id, title:v.title, published:v.published, sec:v.sec}))};
+    renderModel(d, s);
+  };
+}
+function modelPlanUI(p){
+  return `<div class="md">
+    <p>Confira as buscas. Cada uma usa os títulos dos 2 vídeos que mais explodiram, traduzidos. Pode corrigir qualquer tradução antes de verificar.</p>
+    ${p.auto?'':`<div class="tip">Seu navegador não traduziu sozinho (a tradução automática funciona no Chrome do computador). Troque cada busca pelo título na língua da linha; o Google Tradutor resolve em segundos.</div>`}
+    <div class="rows">${p.rows.map((r,i)=>`<div class="row"><div class="l">${LANGS[r.L][1]} ${LANGS[r.L][0]}</div><input class="in" data-i="${i}" value="${esc(r.q)}" spellcheck="false"></div>`).join('')}</div>
+    <div class="formfoot"><button class="btn sm" id="mdBack">Voltar</button><span class="mut grow">≈ ${fmtInt(p.rows.length*102)} unidades de cota</span><button class="btn red" id="mdRun">Verificar modelagens <span class="arr">→</span></button></div></div>`;
+}
+function bindModelPlan(d, s){
+  $$('#mdBox input[data-i]').forEach(inp=>inp.oninput=()=>{ const r=mdPlan.rows[+inp.dataset.i]; r.q=inp.value; r.edited=true; });
+  $('#mdBack').onclick = () => { mdPlan=null; renderModel(d, s); };
+  $('#mdRun').onclick = async () => {
+    const btn=$('#mdRun'); btn.disabled=true; busy(true);
+    try{
+      await ensureAuth();
+      const md = await checkModel(d, mdPlan, (i,n,L)=>{ $('#mdBox').innerHTML = loading(`Procurando cópias em ${LANGS[L][0].toLowerCase()} (${i+1} de ${n})…`) + `<div class="progress"><i style="width:${i/n*100}%"></i></div>`; });
+      const all = LS.get('modelagens',{}); all[d.id] = md; LS.set('modelagens', all);
+      const al = LS.get('alvos',{}); if(al[d.id]){ al[d.id].md = {inedit:md.inedit, likely:md.likely.length, byLang:md.byLang, at:md.at}; LS.set('alvos', al); }
+      mdPlan = null; renderVerdict(d, s); renderModel(d, s);
+    }catch(e){ $('#mdBox').innerHTML = errBox(e); }
+    finally{ busy(false); }
+  };
+}
+async function checkModel(d, plan, onStep){
+  const chans = {};   // canal candidato → evidências
+  const orig = plan.origRefs;
+  const earliest = orig.reduce((m,v)=>Math.min(m, Date.parse(v.published)), Infinity);
+  for(const [i,r] of plan.rows.entries()){
+    onStep(i, plan.rows.length, r.L);
+    const q = r.q.trim(); if(!q) continue;
+    const p = {part:'snippet', type:'video', q, maxResults:25, relevanceLanguage:r.L, order:'relevance'};
+    if(d.created) p.publishedAfter = new Date(d.created).toISOString().replace(/\.\d+Z$/,'Z');
+    const sr = await api('search', p, 100);
+    const ids = (sr.items||[]).map(x=>x.id?.videoId).filter(Boolean);
+    if(!ids.length) continue;
+    const vr = await api('videos', {part:'snippet,statistics,contentDetails', id:ids.join(',')}, 1);
+    const vids = (vr.items||[]).filter(x=>x.snippet.channelId!==d.id);
+    const cids = [...new Set(vids.map(x=>x.snippet.channelId))];
+    const cr = cids.length ? await api('channels', {part:'snippet,statistics', id:cids.join(',')}, 1) : {items:[]};
+    const cmap = Object.fromEntries((cr.items||[]).map(c=>[c.id,c]));
+    const refTitles = r.edited ? [...r.q.split('|').map(x=>x.trim()).filter(Boolean), ...r.refs.slice(2)] : r.refs;
+    for(const x of vids){
+      const t = x.snippet.title, pub = Date.parse(x.snippet.publishedAt), sec = isoDur(x.contentDetails?.duration);
+      let best = 0, bi = -1;
+      refTitles.forEach((rt,j)=>{ const o = Math.max(overlap(t, rt), overlap(t, orig[j]?.title||'')*.9); if(o>best){ best=o; bi=j; } });
+      if(best < .34) continue;
+      const ref = orig[Math.min(bi, orig.length-1)];
+      if(ref && pub < Date.parse(ref.published)) continue;                 // a cópia vem depois do original
+      if(ref && ref.sec && sec && (sec < ref.sec*.4 || sec > ref.sec*2.5)) continue;
+      const c = cmap[x.snippet.channelId]; if(!c) continue;
+      const lang = titleLang(t, r.L);
+      const e = chans[c.id] ||= { id:c.id, title:c.snippet.title, avatar:(c.snippet.thumbnails?.default||{}).url||'', subs: c.statistics?.hiddenSubscriberCount?null:+c.statistics?.subscriberCount||0,
+        created:c.snippet.publishedAt, lang, best:0, refs:new Set(), video:null };
+      e.refs.add(bi);
+      if(best > e.best){ e.best = best; e.lang = lang; e.video = {id:x.id, title:t, views:+x.statistics?.viewCount||0}; }
+    }
+  }
+  const after = c => !d.created || Date.parse(c.created) >= Date.parse(d.created) - 30*864e5;
+  const list = Object.values(chans).map(c=>({...c, refs:c.refs.size, likely: after(c) && ((c.best>=.5) || (c.refs>=2 && c.best>=.34))}))
+    .sort((a,b)=>(b.likely-a.likely) || (b.refs-a.refs) || (b.best-a.best));
+  const likely = list.filter(c=>c.likely), maybe = list.filter(c=>!c.likely).slice(0,6);
+  const byLang = {}; likely.forEach(c=>{ byLang[c.lang]=(byLang[c.lang]||0)+1; });
+  let inedit = 100;
+  likely.forEach(c=>{ inedit -= (c.lang==='pt'?30:20) + ((c.subs||0)>=100e3?10:0); });
+  maybe.forEach(()=>{ inedit -= 5; });
+  return { id:d.id, at:Date.now(), langs:plan.rows.map(r=>r.L), src:plan.src, auto:plan.auto, likely, maybe, byLang, inedit: Math.max(0, Math.round(inedit)) };
+}
+function modelResult(md){
+  const [ic, il] = inediLabel(md.inedit);
+  const cl = (c, maybe) => `<div class="clone${maybe?' maybe':''}"><img src="${esc(c.avatar)}" alt="" referrerpolicy="no-referrer">
+    <div><div class="n">${LANGS[c.lang]?LANGS[c.lang][1]+' ':''}<a href="#dossie" data-ch="${esc(c.id)}">${esc(c.title)}</a></div>
+      <div class="s">${fmt(c.subs)} inscritos · criado há ${ageLabel(c.created)} · <a href="https://www.youtube.com/watch?v=${esc(c.video?.id||'')}" target="_blank" rel="noopener">${esc(c.video?.title||'')}</a> (${fmt(c.video?.views)} views)</div></div>
+    <div class="pc">${Math.round(c.best*100)}% parecido${c.refs>1?`<br>${c.refs} vídeos iguais`:''}</div></div>`;
+  return `<div class="md">
+    <div class="mdsum"><span class="big" style="color:${ic==='good'?'var(--ok)':ic==='warn'?'var(--amber)':'var(--red2)'}">${md.likely.length ? `Modelado ${md.likely.length} ${md.likely.length===1?'vez':'vezes'}` : 'Nenhuma modelagem encontrada'}</span><span class="mut">Ineditismo ${md.inedit}/100 · ${il}</span></div>
+    <div class="langs">${md.langs.map(L=>{ const n=md.byLang[L]||0; return `<span class="lg ${n?'hit':'ok'}">${LANGS[L][1]} ${LANGS[L][0]}: ${n?n+(n>1?' cópias':' cópia'):'livre'}</span>`; }).join('')}</div>
+    ${md.likely.length?`<div class="clones">${md.likely.map(c=>cl(c,false)).join('')}</div>`:''}
+    ${md.maybe.length?`<div class="sect" style="margin-top:16px"><span>Parecidos, mas sem certeza</span></div><div class="clones">${md.maybe.map(c=>cl(c,true)).join('')}</div>`:''}
+    <p style="margin-top:14px;font-size:13px;color:var(--mut)">É um indício, não uma prova: uma cópia que mudou muito os títulos pode passar despercebida. Verificado em ${new Date(md.at).toLocaleDateString('pt-BR')}${md.auto?'':' com buscas ajustadas à mão'}.</p>
+    <div class="formfoot"><button class="btn sm" id="mdRedo">Verificar de novo</button></div></div>`;
+}
+function bindModelResult(d, s){
+  $('#mdBox .clones')?.closest('.md')?.querySelectorAll('[data-ch]').forEach(a=>{});
+  $('#mdRedo').onclick = () => { const all=LS.get('modelagens',{}); delete all[d.id]; LS.set('modelagens',all); mdPlan=null; renderVerdict(d, s); renderModel(d, s); };
 }
 
 /* ================= VIABILIDADE ================= */
@@ -813,7 +1022,7 @@ function renderV(){
 /* ================= ARQUIVO ================= */
 let mSort = {k:'score', d:-1};
 function renderArquivo(){
-  const m = LS.get('matriz',[]), al = Object.values(LS.get('alvos',{})).sort((a,b)=>b.saved-a.saved);
+  const m = LS.get('matriz',[]), mds = LS.get('modelagens',{}); const al = Object.values(LS.get('alvos',{})).map(a=>({...a, nota: a.desemp!=null && mds[a.id] ? notaFinal(a.desemp, mds[a.id]) : null, mdx: mds[a.id]})).sort((a,b)=>((b.nota??-1)-(a.nota??-1)) || (b.saved-a.saved));
   $('#mCount').textContent = m.length ? `${m.length} ${m.length>1?'linhas':'linha'}` : '';
   $('#aCount').textContent = al.length ? `${al.length}` : '';
   const val = (r,k) => k==='country'?C[r.code].name : k==='rpm'?(r.rpm[0]+r.rpm[1]) : r[k];
@@ -828,6 +1037,7 @@ function renderArquivo(){
   $$('#mOut [data-del]').forEach(b=>b.onclick=()=>{ const [n,c]=b.dataset.del.split('|'); LS.set('matriz', LS.get('matriz',[]).filter(r=>!(r.niche===n && r.code===c))); renderArquivo(); });
   $('#aOut').innerHTML = al.length ? `<div class="alvos">${al.map(a=>`<div class="alvo"><img src="${esc(a.avatar)}" alt="" referrerpolicy="no-referrer"><div>
       <div class="n">${esc(a.title)}</div><div class="s">${fmt(a.subs)} inscritos · mediana ${fmt(a.med)}${a.created?` · ${ageLabel(a.created)}`:''}</div>
+      <div class="s" style="margin-top:4px;color:var(--mut2)">${a.nota!=null?`Nota <b style="color:var(--ink)">${a.nota}</b> · `:''}${a.mdx?(a.mdx.likely.length?`modelado ${a.mdx.likely.length}× (${Object.entries(a.mdx.byLang).map(([L,n])=>(LANGS[L]?LANGS[L][1]:L)+' '+n).join(' ')})`:'nenhuma modelagem encontrada'):'modelagens não verificadas'}</div>
       ${a.notes?`<div class="x">${esc(a.notes)}</div>`:''}
       <div class="acts"><button class="btn sm" data-ch="${esc(a.id)}">Abrir dossiê</button><button class="btn sm" data-rm="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`
     : `<div class="empty"><b>Nenhum alvo salvo.</b><br>Abra o dossiê de um canal e clique em “Salvar como alvo”.</div>`;
@@ -842,11 +1052,11 @@ $('#mCsv').onclick = async () => {
     ...m.map(r=>[r.niche,C[r.code].name,r.score,verdict(r.score)[1],Math.round(r.med||0),r.small,r.n,r.fresh,r.chans,Math.round(r.big*100),r.rpm[0].toFixed(2),r.rpm[1].toFixed(2),r.q,r.days,new Date(r.at).toISOString().slice(0,10)].map(q).join(','))].join('\n');
   toast(await copy(csv) ? 'CSV copiado: cole no Google Sheets' : 'Não consegui copiar');
 };
-$('#bkCopy').onclick = async () => { const b=JSON.stringify({sorge:1, matriz:LS.get('matriz',[]), alvos:LS.get('alvos',{})}); $('#bkTxt').value=b; toast(await copy(b)?'Backup copiado':'Backup no campo abaixo: copie à mão'); };
+$('#bkCopy').onclick = async () => { const b=JSON.stringify({sorge:1, matriz:LS.get('matriz',[]), alvos:LS.get('alvos',{}), modelagens:LS.get('modelagens',{})}); $('#bkTxt').value=b; toast(await copy(b)?'Backup copiado':'Backup no campo abaixo: copie à mão'); };
 $('#bkLoad').onclick = () => {
   try{ const b=JSON.parse($('#bkTxt').value); if(!b || b.sorge!==1) throw 0;
     if(!confirm('Restaurar substitui a matriz e os alvos deste navegador. Continuar?')) return;
-    LS.set('matriz', Array.isArray(b.matriz)?b.matriz:[]); LS.set('alvos', b.alvos&&typeof b.alvos==='object'?b.alvos:{}); renderArquivo(); toast('Backup restaurado');
+    LS.set('matriz', Array.isArray(b.matriz)?b.matriz:[]); LS.set('alvos', b.alvos&&typeof b.alvos==='object'?b.alvos:{}); LS.set('modelagens', b.modelagens&&typeof b.modelagens==='object'?b.modelagens:{}); renderArquivo(); toast('Backup restaurado');
   }catch{ toast('Esse texto não é um backup do Sorge'); }
 };
 
