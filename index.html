@@ -6,7 +6,7 @@
 <title>Sorge · inteligência de canais</title>
 <meta name="theme-color" content="#0a0a0a">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='14' fill='%23fff4f2' stroke='%23ff2a3d' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23e3102a'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2314000a'/%3E%3Ccircle cx='28' cy='28' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ccircle cx='32' cy='32' r='17.5' fill='none' stroke='%23f5f5f5' stroke-width='12'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23ff2a3d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,8 +32,7 @@ img{display:block;max-width:100%}
 /* ---------- topo ---------- */
 header.top{position:sticky;top:0;z-index:30;background:rgba(10,10,10,.92);backdrop-filter:blur(12px);border-bottom:1px solid #1c1c1c}
 .bar{display:flex;align-items:center;gap:28px;height:64px}
-.logo{display:flex;align-items:center;font-weight:700;font-size:26px;letter-spacing:-.04em;line-height:1;white-space:nowrap}
-.logo svg{width:.92em;height:.92em;margin:0 .02em;transform:translateY(.06em);filter:drop-shadow(0 0 6px rgba(255,42,61,.7))}
+.logo{display:flex;align-items:baseline;font-weight:800;font-size:26px;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 nav.tabs{display:flex;gap:22px;align-self:stretch}
 nav.tabs a{display:flex;align-items:center;color:var(--mut);font-weight:500;font-size:14.5px;position:relative;transition:color .15s}
 nav.tabs a:hover{color:var(--ink)}
@@ -69,8 +68,7 @@ nav.tabs a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;hei
 
 /* ---------- herói ---------- */
 .hero{text-align:center;padding:56px 0 20px}
-.hero .biglogo{font-size:clamp(84px,15vw,170px);font-weight:800;letter-spacing:-.06em;line-height:.9;display:inline-flex;align-items:center;text-shadow:0 0 40px rgba(255,255,255,.22)}
-.hero .biglogo svg{width:.82em;height:.82em;margin:0 .01em;transform:translateY(.05em);filter:drop-shadow(0 0 18px rgba(255,42,61,.75))}
+.hero .biglogo{font-size:clamp(84px,15vw,170px);font-weight:800;letter-spacing:-.06em;line-height:.9;display:inline-flex;align-items:baseline;text-shadow:0 0 40px rgba(255,255,255,.22)}
 .hero .h1{margin-top:24px}
 .hero .lead{margin:16px auto 0}
 .flow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;margin-top:22px;font-size:14px;font-weight:500}
@@ -129,9 +127,27 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .empty{border:1px dashed var(--line2);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mut)}
 .empty b{color:var(--ink)}
 .loading{display:flex;align-items:center;justify-content:center;gap:12px;padding:60px 0;color:var(--mut);font-family:var(--mono);font-size:13px}
-.scan{width:26px;height:26px}
-.scan .lid{animation:look 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
-@keyframes look{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+.loading .o{font-size:72px;color:var(--ink)}
+.loading{flex-direction:column;gap:14px}
+
+/* ---------- o "o" do logo: pupila que segue o mouse; vira radar durante a busca ---------- */
+.o{display:inline-block;width:.6em;height:.6em;margin:0 .012em 0 .018em;position:relative;top:.018em;flex:none}
+.o svg{width:100%;height:100%;overflow:visible;display:block}
+.o svg *{transform-box:view-box}
+.o .r{fill:#ff2a3d;filter:drop-shadow(0 0 3px rgba(255,42,61,.95)) drop-shadow(0 0 9px rgba(255,42,61,.55))}
+.o .pA{transition:transform .25s ease-out}
+.o svg.wander .pA{animation:wander 7s ease-in-out infinite}
+@keyframes wander{0%,12%{transform:translate(0,0)}20%,38%{transform:translate(-10px,1px)}46%,64%{transform:translate(10px,-3px)}72%,100%{transform:translate(0,0)}}
+.o .lid{animation:blink 6s infinite}
+@keyframes blink{0%,88%,93%,100%{transform:scaleY(1)}90.5%{transform:scaleY(.1)}}
+.o .rad{display:none}
+.o .sw{animation:sweep 1.6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.o .bl{animation:blip 1.6s linear infinite}
+@keyframes blip{0%,12%{opacity:0}16%{opacity:1}60%,100%{opacity:.1}}
+body.busy .o .pupil,.loading .o .pupil{display:none}
+body.busy .o .rad,.loading .o .rad{display:block}
+body.busy .o .lid,.loading .o .lid{animation:none}
 .err{border:1px solid rgba(255,42,61,.5);background:var(--redbg);border-radius:14px;padding:14px 16px;margin-top:18px;font-size:14px}
 
 /* ---------- dossiê ---------- */
@@ -220,7 +236,7 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 
 <header class="top">
   <div class="wrap bar">
-    <a class="logo" href="#cacada" aria-label="Sorge">s<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#eyeMark"/></svg>rge</a>
+    <a class="logo" href="#cacada" aria-label="Sorge">s<span class="o" data-o></span>rge</a>
     <nav class="tabs" id="tabs">
       <a href="#cacada" data-v="cacada">Caçada</a>
       <a href="#dossie" data-v="dossie">Dossiê</a>
@@ -234,24 +250,12 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
   </div>
 </header>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <radialGradient id="irisG" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#ff6a78"/><stop offset=".55" stop-color="#e3102a"/><stop offset="1" stop-color="#7a0614"/></radialGradient>
-    <symbol id="eyeMark" viewBox="0 0 40 40">
-      <ellipse cx="20" cy="20" rx="17.5" ry="12.5" fill="#fff4f2" stroke="#ff2a3d" stroke-width="2.6"/>
-      <circle cx="20" cy="20" r="9.6" fill="url(#irisG)"/>
-      <circle cx="20" cy="20" r="5.8" fill="none" stroke="#3d0007" stroke-width="1.3"/>
-      <circle cx="20" cy="20" r="2.9" fill="#14000a"/>
-      <circle cx="16.8" cy="16.6" r="1.6" fill="#fff"/>
-    </symbol>
-  </defs>
-</svg>
 
 <main>
 <!-- ================= CAÇADA ================= -->
 <section class="view wrap" id="v-cacada">
   <div class="hero" id="huntHero">
-    <div class="biglogo">s<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#eyeMark"/></svg>rge</div>
+    <div class="biglogo" role="img" aria-label="sorge">s<span class="o" data-o></span>rge</div>
     <h1 class="h1">Ache o vídeo que explodiu.<br>Em qualquer país.</h1>
     <p class="lead">Escolha o nicho e o país. O Sorge caça no YouTube os vídeos que fizeram muito mais views do que o tamanho do canal, o sinal mais claro de tema quente.</p>
     <div class="flow"><span>Caçada</span><span>Dossiê</span><span>Viabilidade</span><span>Matriz</span><span>Canal novo</span></div>
@@ -390,8 +394,18 @@ function durLabel(sec){ const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60),
 const median = a => { if(!a.length) return null; const b=[...a].sort((x,y)=>x-y), i=b.length>>1; return b.length%2?b[i]:(b[i-1]+b[i])/2; };
 const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x));
 const fichaNo = id => { let h=0; for(const ch of id) h=(h*31+ch.charCodeAt(0))>>>0; return String(h%10000).padStart(4,'0'); };
-const eyeIcon = cls => `<svg class="${cls||''}" viewBox="0 0 40 40" aria-hidden="true"><g class="lid"><use href="#eyeMark"/></g></svg>`;
-const loading = msg => `<div class="loading">${eyeIcon('scan')}<span>${esc(msg)}</span></div>`;
+let oSeq = 0;
+function oMark(){
+  const id = 'o'+(++oSeq);
+  return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><clipPath id="c${id}"><circle r="24"/></clipPath>
+    <linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2a3d" stop-opacity="0"/><stop offset="1" stop-color="#ff2a3d" stop-opacity=".85"/></linearGradient></defs>
+    <g class="lid"><circle r="36.5" fill="none" stroke="currentColor" stroke-width="25"/>
+      <g class="pupil"><g class="pA"><circle class="r" r="10.5"/></g></g>
+      <g class="rad"><g clip-path="url(#c${id})"><g class="sw"><path d="M0,0 L26,0 A26,26 0 0 0 4,-25.7 Z" fill="url(#g${id})" transform="rotate(90)"/><line x1="0" y1="0" x2="0" y2="26" stroke="#ff2a3d" stroke-width="3"/></g></g>
+        <circle class="r bl" cx="-11" cy="9" r="4.5"/><circle class="r" r="3.5"/></g></g></svg>`;
+}
+const loading = msg => `<div class="loading"><span class="o">${oMark()}</span><span>${esc(msg)}</span></div>`;
+const busy = on => document.body.classList.toggle('busy', on);
 const errBox = e => `<div class="err">${esc(e.message||e)}</div>`;
 
 /* ================= COTA ================= */
@@ -521,7 +535,7 @@ $('#huntBtn').onclick = async () => {
   if(!q){ toast('Escreva um termo de busca'); $('#hQ').focus(); return; }
   const params = {q, country:$('#hCountry').value, days:$('#hDays').value, dur:hDur};
   LS.set('huntForm', {niche:$('#hNiche').value, country:params.country, days:params.days, dur:hDur, q: qTouched?q:'', custom: $('#hNiche').value==='custom'?q:''});
-  const btn=$('#huntBtn'); btn.disabled=true;
+  const btn=$('#huntBtn'); btn.disabled=true; busy(true);
   try{
     if(!cacheGet(['h',q,params.country,params.days,params.dur].join('|'))) await ensureAuth();
     $('#huntOut').innerHTML = loading('Caçando em '+C[params.country].name+'…');
@@ -529,7 +543,7 @@ $('#huntBtn').onclick = async () => {
     $('#huntHero').classList.add('hide');
     renderHunt();
   }catch(e){ $('#huntOut').innerHTML = errBox(e); }
-  finally{ btn.disabled=false; }
+  finally{ btn.disabled=false; busy(false); }
 };
 function vidCard(v){
   const hot = v.mult!=null && v.mult>=10;
@@ -632,10 +646,11 @@ async function runDossier(){
   if(!ref){ toast('Cole o link ou o @ do canal'); return; }
   try{
     if(!cacheGet('d|'+JSON.stringify(ref))) await ensureAuth();
-    $('#dOut').innerHTML = loading('Montando o dossiê…');
+    busy(true); $('#dOut').innerHTML = loading('Montando o dossiê…');
     curDossier = await loadDossier(ref);
     renderDossier();
   }catch(e){ $('#dOut').innerHTML = errBox(e); }
+  finally{ busy(false); }
 }
 function barChart(longs, med){
   const vs = [...longs].sort((a,b)=>Date.parse(a.published)-Date.parse(b.published)).slice(-30);
@@ -730,7 +745,7 @@ $('#vBtn').onclick = async () => {
   if(!codes.length){ toast('Escolha pelo menos um país'); return; }
   const need = codes.filter(c=>!cacheGet(vKey(c))).length*102;
   if(need > 10000-quotaUsed() && !confirm(`Essa análise usa cerca de ${need} unidades e a cota de hoje pode não bastar. Continuar mesmo assim?`)) return;
-  const btn=$('#vBtn'); btn.disabled=true;
+  const btn=$('#vBtn'); btn.disabled=true; busy(true);
   try{
     if(need) await ensureAuth();
     const days=$('#vDays').value, rows=[];
@@ -744,7 +759,7 @@ $('#vBtn').onclick = async () => {
     lastV = {niche:niche.id, nicheName: niche.id==='custom'?$('#vCustom').value.trim():niche.name, days, rows, at:Date.now()};
     renderV();
   }catch(e){ $('#vOut').innerHTML = errBox(e); }
-  finally{ btn.disabled=false; vCost(); }
+  finally{ btn.disabled=false; busy(false); vCost(); }
 };
 function insights(v){
   const out=[], rs=[...v.rows].sort((a,b)=>b.score-a.score), br=v.rows.find(r=>r.code==='BR'), pt=v.rows.find(r=>r.code==='PT');
@@ -845,6 +860,19 @@ function route(){
 addEventListener('hashchange', route);
 route(); renderQuota(); renderAuth();
 loadGis().catch(()=>{});
+
+/* ---------- o "o" que observa ---------- */
+$$('[data-o]').forEach(el=>{ el.innerHTML = oMark(); el.querySelector('svg').classList.add('wander'); });
+let idle;
+addEventListener('pointermove', e=>{
+  if(e.pointerType!=='mouse') return;
+  $$('[data-o] svg').forEach(sv=>{
+    const r=sv.getBoundingClientRect(); if(!r.width) return;
+    const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d=Math.hypot(dx,dy)||1, k=Math.min(11,d/12);
+    sv.classList.remove('wander'); sv.querySelector('.pA').style.transform=`translate(${(dx/d*k).toFixed(2)}px,${(dy/d*k).toFixed(2)}px)`;
+  });
+  clearTimeout(idle); idle=setTimeout(()=>$$('[data-o] svg').forEach(sv=>{ sv.querySelector('.pA').style.transform=''; sv.classList.add('wander'); }),4000);
+}, {passive:true});
 })();
 </script>
 </body>
