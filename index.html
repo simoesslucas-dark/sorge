@@ -1348,7 +1348,12 @@ async function checkModel(d, plan, onStep){
   const likely = [], maybe = [], precursors = [], topic = [];
   Object.values(chans).forEach(c=>{
     const nPre = Object.keys(c.pre).length;
-    if(strong(c.pre))                       // tinha vídeos iguais ANTES: o canal analisado pode ser a modelagem
+    // tinha vídeos iguais ANTES: o canal analisado pode ser a modelagem.
+    // Canal da mesma leva (criado até 1 ano antes) basta parecer 40%+; canal muito antigo precisa parecer muito (70%+)
+    // ou ter vários vídeos iguais, senão é só o mesmo assunto do momento.
+    const maxPre = nPre ? Math.max(...Object.values(c.pre)) : 0;
+    const sameWave = !d.created || Date.parse(d.created) - Date.parse(c.created) < 365*864e5;
+    if(nPre && ((sameWave && maxPre>=.4) || maxPre>=.7 || (nPre>=2 && strong(c.pre))))
       precursors.push(pack(c, {best:Math.max(...Object.values(c.pre)), video:c.preVideo||c.video, refs:nPre}));
     else if(strong(c.sims) && (!older(c) || c.best>=.8)) likely.push(pack(c, {likely:true}));  // canal antigo com vídeo quase idêntico também é cópia
     else if(c.best>=.34 && (older(c) || nPre)) topic.push(pack(c, {}));      // canal antigo no mesmo assunto: assunto em alta, não cópia
