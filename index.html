@@ -1137,8 +1137,39 @@ function langScores(t){
 function guessLang(t){ const [[k,n]] = langScores(t); return n ? k : null; }
 // língua de um título achado numa busca: só troca a língua da busca se o título indicar outra com clareza
 function titleLang(t, searched){ const sc = langScores(t), [k,n] = sc[0], mine = (sc.find(x=>x[0]===searched)||[0,0])[1]; return n>=2 && n>mine ? k : searched; }
-const tokens = t => new Set((deacc(String(t)).match(/[a-z0-9]+/g)||[]).filter(x=>/^\d+$/.test(x) || (x.length>2 && !STOPN.has(x))));
-function overlap(a, b){ const A=tokens(a), B=tokens(b); if(!A.size||!B.size) return 0; let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size); }
+// semelhança entre títulos, tolerante a pequenas variações:
+// · plural/conjugação: compara o radical (5 primeiras letras) e pedaços de 3 letras (erros de grafia)
+// · número escrito por extenso conta como o número ("three" = "três" = "3")
+// · números, nomes próprios e palavras raras pesam mais (são o que a cópia costuma manter)
+const NUMW = Object.fromEntries(`one eins 1|two dois duas deux zwei due 2|three tres trois drei tre 3|four quatro cuatro quatre vier quattro 4|five cinco cinq funf cinque 5|six seis sechs 6|seven sete siete sept sieben sette 7|eight oito ocho huit acht otto 8|nine nove nueve neuf neun 9|ten dez diez dix zehn dieci 10|hundred cem cien cent hundert cento 100|thousand mil mille tausend 1000|eleven onze once elf 11|twelve doze doce douze zwolf dodici 12|thirteen treze trece treize 13|fourteen catorze quatorze catorce 14|fifteen quinze quince 15|sixteen dezesseis dieciseis seize 16|seventeen dezessete diecisiete 17|eighteen dezoito dieciocho 18|nineteen dezenove diecinueve 19|twenty vinte veinte vingt zwanzig venti 20`
+  .split('|').flatMap(g=>{ const w=g.split(' '), n=w.pop(); return w.map(x=>[x,n]); }));
+function simToks(t){
+  const ws = String(t).match(/[\p{L}\p{N}']+/gu) || [];
+  const caps = ws.filter(w=>/^\p{Lu}/u.test(w)).length, titleCase = caps >= ws.length*.6;
+  const out = {};
+  ws.forEach((w,i)=>{
+    const n = deacc(w).replace(/'/g,''); if(!n) return;
+    let k, wt;
+    if(/^\d+$/.test(n)){ k = String(+n); wt = 2.5; }
+    else if(NUMW[n]){ k = NUMW[n]; wt = 2.5; }
+    else {
+      if(n.length<=2 || STOPN.has(n)) return;
+      k = n.length>=6 ? n.slice(0,5) : n.length>=4 ? n.replace(/s$/,'') : n;
+      const proper = !titleCase && i>0 && /^\p{Lu}/u.test(w) && w!==w.toUpperCase();
+      wt = proper ? 1.8 : n.length>=8 ? 1.3 : 1;
+    }
+    if(!out[k] || out[k].wt<wt) out[k] = {k, full:n, wt};
+  });
+  return Object.values(out);
+}
+const grams = w => { const g=new Set(), x=` ${w} `; for(let i=0;i<x.length-2;i++) g.add(x.slice(i,i+3)); return g; };
+function dice(a, b){ const A=grams(a), B=grams(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return 2*n/(A.size+B.size); }
+function simTitle(a, b){
+  const A = simToks(a), B = simToks(b); if(!A.length || !B.length) return 0;
+  const hit = (x, Y) => Y.some(y => y.k===x.k || (x.full.length>=5 && y.full.length>=5 && !/^\d/.test(x.k) && !/^\d/.test(y.k) && dice(x.full, y.full)>=.72));
+  const side = (X, Y) => X.filter(x=>hit(x,Y)).reduce((m,x)=>m+x.wt,0) / X.reduce((m,x)=>m+x.wt,0);
+  return Math.min(1, Math.max(side(A,B), side(B,A)));
+}
 const cleanTitle = t => String(t).replace(/#[\p{L}\d_]+/gu,'').replace(/[\p{Extended_Pictographic}|]/gu,' ').replace(/\s+/g,' ').trim();
 
 const within = (pr, ms) => Promise.race([pr, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
@@ -1259,21 +1290,25 @@ async function checkModel(d, plan, onStep){
     for(const x of vids){
       const t = x.snippet.title, pub = Date.parse(x.snippet.publishedAt), sec = isoDur(x.contentDetails?.duration);
       let best = 0, bi = -1;
-      refTitles.forEach((rt,j)=>{ const o = Math.max(overlap(t, rt), overlap(t, orig[j]?.title||'')*.9); if(o>best){ best=o; bi=j; } });
-      if(best < .34) continue;
+      refTitles.forEach((rt,j)=>{ const o = Math.max(simTitle(t, rt), simTitle(t, orig[j]?.title||'')*.9); if(o>best){ best=o; bi=j; } });
+      if(best < .28) continue;   // parecido fraco só conta se o canal tiver outros vídeos parecidos
       const ref = orig[Math.min(bi, orig.length-1)];
       if(ref && pub < Date.parse(ref.published)) continue;                 // a cópia vem depois do original
       if(ref && ref.sec && sec && (sec < ref.sec*.4 || sec > ref.sec*2.5)) continue;
       const c = cmap[x.snippet.channelId]; if(!c) continue;
       const lang = titleLang(t, r.L);
       const e = chans[c.id] ||= { id:c.id, title:c.snippet.title, avatar:(c.snippet.thumbnails?.default||{}).url||'', subs: c.statistics?.hiddenSubscriberCount?null:+c.statistics?.subscriberCount||0,
-        created:c.snippet.publishedAt, lang, best:0, refs:new Set(), video:null };
-      e.refs.add(bi);
+        created:c.snippet.publishedAt, lang, best:0, refs:new Set(), sims:{}, video:null };
+      e.refs.add(bi); e.sims[bi] = Math.max(e.sims[bi]||0, best);
       if(best > e.best){ e.best = best; e.lang = lang; e.video = {id:x.id, title:t, views:+x.statistics?.viewCount||0}; }
     }
   }
   const after = c => !d.created || Date.parse(c.created) >= Date.parse(d.created) - 30*864e5;
-  const list = Object.values(chans).map(c=>({...c, refs:c.refs.size, likely: after(c) && ((c.best>=.5) || (c.refs>=2 && c.best>=.34))}))
+  // conjunto: vários vídeos do mesmo canal parecidos com vídeos diferentes do original é sinal forte, mesmo que cada um só um pouco
+  const list = Object.values(chans).map(c=>{ const sum = Object.values(c.sims).reduce((m,x)=>m+x,0);
+      return {id:c.id, title:c.title, avatar:c.avatar, subs:c.subs, created:c.created, lang:c.lang, best:c.best, video:c.video, refs:c.refs.size,
+        likely: after(c) && (c.best>=.5 || (c.refs.size>=2 && sum>=.75) || c.refs.size>=3)}; })
+    .filter(c=>c.likely || c.best>=.34)
     .sort((a,b)=>(b.likely-a.likely) || (b.refs-a.refs) || (b.best-a.best));
   const likely = list.filter(c=>c.likely), maybe = list.filter(c=>!c.likely).slice(0,6);
   const byLang = {}; likely.forEach(c=>{ byLang[c.lang]=(byLang[c.lang]||0)+1; });
