@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter+Tight:wght@600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
@@ -69,6 +69,15 @@ nav.tabs a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;hei
 .lead{color:var(--mut);font-size:17px;max-width:62ch;margin-top:14px;text-wrap:pretty}
 .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red2);margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+
+/* ---------- Umbra · assinatura da marca, mantendo a cara do Sorge ---------- */
+.umbra-by{display:inline-flex;align-items:center;gap:7px;font-family:'Inter Tight',system-ui,sans-serif;font-weight:600;font-size:14px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.umbra-by b{color:#ff2a3d}
+.umbra-mark{width:20px;height:20px;flex:none}
+.hero .umbra-by{margin-top:16px;font-size:15px}
+.hero .umbra-mark{width:24px;height:24px}
+footer .umbra-by{font-size:13px;gap:6px}
+footer .umbra-mark{width:16px;height:16px}
 
 /* ---------- herói ---------- */
 .hero{text-align:center;padding:56px 0 20px}
@@ -326,6 +335,7 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 <section class="view wrap" id="v-radar">
   <div class="hero" style="padding-top:36px">
     <div class="biglogo" role="img" aria-label="sorge">s<span class="o" data-o></span>rge</div>
+    <div><span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span></div>
     <h1 class="h1">O que está explodindo<br>no mundo dark agora.</h1>
     <p class="lead">O Sorge varre todos os nichos de uma vez e mostra os 10 canais com os achados mais fortes: vídeos que passaram muito do tamanho do canal, de preferência em canais novos e pequenos.</p>
     <div class="flow"><span>Radar</span><span>Caçada</span><span>Dossiê</span><span>Modelagens</span><span>Canal novo</span></div>
@@ -423,7 +433,7 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 </section>
 </main>
 
-<footer><div class="wrap"><span>Sorge · inteligência de canais · da família <a href="../cerebi/">Cerebi</a></span><span>Só leitura no YouTube. Nada sai deste navegador.</span></div></footer>
+<footer><div class="wrap"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Sorge · inteligência de canais · <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span> · irmão do <a href="../cerebi/">Cerebi</a></span><span>Só leitura no YouTube. Nada sai deste navegador.</span></div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
