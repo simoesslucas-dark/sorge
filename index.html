@@ -207,7 +207,14 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 .tr .stre{font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;background:var(--red);border-radius:999px;padding:1px 8px;box-shadow:0 0 10px rgba(255,42,61,.5)}
 
 /* ---------- nota do alvo + modelagens ---------- */
-.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.verdict{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.locbox{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);display:grid;gap:10px}
+.locbox .hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.locbox .hd b{font-size:15px}
+.locbox ul{margin:0;padding-left:18px;color:var(--mut);font-size:13.5px;display:grid;gap:3px}
+.locbox .path{font-size:14px}
+.locbox .path b{color:var(--ink)}
+.locbox .ov{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--mut)}
 .verdict .stat .v{font-size:28px}
 .verdict .stat.main{border-color:rgba(255,42,61,.45);background:linear-gradient(180deg,rgba(255,42,61,.08),transparent)}
 .md{border:1px solid var(--line);border-radius:16px;background:var(--bg2);padding:16px}
@@ -249,6 +256,7 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 .tag.hot{border-color:rgba(255,42,61,.6);background:var(--redbg);color:#ffb3ba}
 .tag.mid{border-color:rgba(232,179,106,.5);background:rgba(232,179,106,.1);color:#f3d2a3}
 .tag.cold{color:var(--mut)}
+.tag.ok{border-color:rgba(57,217,138,.45);background:rgba(57,217,138,.08);color:#a8f0c9}
 .insight{margin-top:18px;display:grid;gap:10px}
 .insight div{border-left:3px solid var(--red);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;font-size:14.5px}
 .legend{margin-top:14px;font-size:13px;color:var(--mut);display:grid;gap:4px}
@@ -439,7 +447,7 @@ const COUNTRIES = [
 ].map(([code,name,emoji,region,rpm])=>({code,name,emoji,flag:`<span class="lc">${code.toUpperCase()}</span>`,lang:code,region,rpm}));
 const C = Object.fromEntries(COUNTRIES.map(c=>[c.code,c]));
 // nome do país de um canal (dossiê)
-const REGION = {US:'🇺🇸 EUA',GB:'🇬🇧 Reino Unido',CA:'🇨🇦 Canadá',AU:'🇦🇺 Austrália',IE:'🇮🇪 Irlanda',NZ:'🇳🇿 Nova Zelândia',IN:'🇮🇳 Índia',DE:'🇩🇪 Alemanha',AT:'🇦🇹 Áustria',CH:'🇨🇭 Suíça',FR:'🇫🇷 França',BE:'🇧🇪 Bélgica',IT:'🇮🇹 Itália',ES:'🇪🇸 Espanha',PT:'🇵🇹 Portugal',BR:'🇧🇷 Brasil',MX:'🇲🇽 México',AR:'🇦🇷 Argentina',CO:'🇨🇴 Colômbia',CL:'🇨🇱 Chile',PE:'🇵🇪 Peru',PH:'🇵🇭 Filipinas'};
+const REGION = {US:'EUA',GB:'Reino Unido',CA:'Canadá',AU:'Austrália',IE:'Irlanda',NZ:'Nova Zelândia',IN:'Índia',DE:'Alemanha',AT:'Áustria',CH:'Suíça',FR:'França',BE:'Bélgica',IT:'Itália',ES:'Espanha',PT:'Portugal',BR:'Brasil',MX:'México',AR:'Argentina',CO:'Colômbia',CL:'Chile',PE:'Peru',PH:'Filipinas',KW:'Kuwait',SA:'Arábia Saudita',AE:'Emirados Árabes',QA:'Catar',EG:'Egito',IQ:'Iraque',JO:'Jordânia',LB:'Líbano',MA:'Marrocos',TR:'Turquia',PK:'Paquistão',ID:'Indonésia',MY:'Malásia',KR:'Coreia do Sul',JP:'Japão',NG:'Nigéria',ZA:'África do Sul',KE:'Quênia',RU:'Rússia',UA:'Ucrânia',PL:'Polônia',NL:'Holanda',SE:'Suécia'};
 // versão antiga usava países: converte o que já estava salvo para a língua correspondente
 (function migrate(){
   if(LS.get('v',1) >= 2) return;
@@ -1000,6 +1008,7 @@ function renderDossier(){
         <div class="stat"><div class="k">Duração típica</div><div class="v">${s.avgDur?durLabel(Math.round(s.avgDur)):'—'}</div><div class="s">${Math.round(s.shortsShare*100)}% Shorts nos recentes</div></div>
       </div>
       <div class="verdict" id="dVerdict"></div>
+      <div class="locbox" id="dLoc"></div>
       <div class="signals">${sig(sigAge,'Idade')}${sig(sigReach,'Alcance')}${sig(sigPace,'Ritmo (90 dias)')}</div>
       <div><div class="sect"><span>Views dos últimos vídeos longos</span></div>${barChart(s.longs, s.med)}</div>
       <div><div class="sect"><span>Vídeos que mais furaram a bolha</span><span>x = views ÷ mediana do canal</span></div>
@@ -1018,7 +1027,7 @@ function renderDossier(){
   renderModel(d, s);
   $('#dSave').onclick = () => {
     const al = LS.get('alvos',{});
-    al[d.id] = { ...(al[d.id]||{}), id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), notes:$('#dNotes').value.trim(), saved:Date.now() };
+    al[d.id] = { ...(al[d.id]||{}), id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), loc:locScore(d,s).score, notes:$('#dNotes').value.trim(), saved:Date.now() };
     LS.set('alvos',al); toast('Alvo salvo no Arquivo'); renderDossier();
   };
 }
@@ -1032,16 +1041,80 @@ function desempenho(d, s){
   const youngS = clamp(1-(age-6)/48);                                                          // até 6 meses → 1 · 54+ meses → 0
   return Math.round(100*(.4*reachS + .4*outS + .2*youngS));
 }
-const notaFinal = (desemp, md) => md ? Math.round(.5*desemp + .5*md.inedit) : null;
+// nota final: desempenho 40% + ineditismo 35% + localização 25% (alvos antigos sem localização: 50/50)
+const notaFinal = (desemp, md, loc) => !md ? null : loc==null ? Math.round(.5*desemp + .5*md.inedit) : Math.round(.4*desemp + .35*md.inedit + .25*loc);
+
+/* ---------- facilidade de localização para o Brasil (por pistas) ---------- */
+const LOC_MARKS = [
+  ['cultura árabe e islâmica', 'jinn djinn djinns jinns ramadan eid quran koran islamic islam muslim muslims allah mosque hijab imam sheikh arab arabic arabian kuwait kuwaiti saudi emirati dubai qatar bedouin egyptian iraqi iranian persian'],
+  ['cultura asiática', 'korean korea kdrama japanese japan yokai kitsune chinese china filipino philippines pinoy aswang thai vietnamese indonesian indian india hindu bollywood desi pakistani'],
+  ['folclore e povos específicos', 'wendigo skinwalker skinwalkers navajo cherokee apache appalachian appalachia ozark ozarks voodoo hoodoo krampus llorona chupacabra banshee leprechaun'],
+  ['instituições e costumes dos EUA', '911 sheriff sheriffs fbi cia nsa dea atf irs hoa dmv 401k medicare medicaid nfl nba mlb nhl thanksgiving walmart costco prom homecoming redneck republican republicans democrat democrats gop trump biden congress senate senator governor'],
+  ['estados e cidades dos EUA', 'texas florida ohio california alabama georgia tennessee kentucky louisiana arizona nevada utah oklahoma arkansas mississippi missouri michigan wisconsin minnesota iowa kansas nebraska montana wyoming idaho oregon colorado virginia carolina pennsylvania jersey chicago detroit vegas angeles miami houston dallas atlanta seattle boston philadelphia'],
+  ['Reino Unido e outros países', 'british britain scottish scotland irish ireland welsh wales london nhs australian australia aussie canadian canada mexican mexico russian russia ukrainian ukraine nigerian nigeria'],
+].map(([k,w])=>[k, new RegExp('\\b(?:'+w.split(' ').join('|')+')\\b','gi')]);
+const LOC_UNIV = /\b(?:space|universe|planets?|galax(?:y|ies)|black holes?|stars?|moon|mars|nasa|science|scientists?|physics|quantum|biology|animals?|oceans?|sea|sharks?|whales?|dinosaurs?|ai|robots?|technology|tech|brain|body|psychology|stoic|stoicism|philosophy|philosophers?|mind|habits?|money|economy|economics|compan(?:y|ies)|business|billionaires?|inventions?|ancient|rome|roman|empire|history|myster(?:y|ies)|universo|espaço|ciência|animais)\b/i;
+const LOC_TOPIC_BAD = {'Religion':'religião', 'Politics':'política', 'Sport':'esporte', 'American football':'futebol americano', 'Basketball':'basquete', 'Baseball':'beisebol', 'Ice hockey':'hóquei'};
+// países onde a língua do canal é a língua da casa (canal fora deles costuma falar da própria cultura)
+const LOC_HOME = {en:'US GB CA AU IE NZ', pt:'BR PT', es:'ES MX AR CO CL PE', fr:'FR BE CA CH', de:'DE AT CH', it:'IT CH'};
+function locScore(d, s){
+  const titles = s.longs.map(v=>v.title);
+  const n = Math.max(titles.length, 1), why = [];
+  const hits = {}; let marked = 0, univ = 0;
+  titles.forEach(t=>{
+    let any = false;
+    LOC_MARKS.forEach(([k,re])=>{ const m = t.match(re); if(m){ any = true; (hits[k] ||= new Set()); m.forEach(w=>hits[k].add(w.toLowerCase())); } });
+    if(any) marked++;
+    if(LOC_UNIV.test(t)) univ++;
+  });
+  const chHit = LOC_MARKS.filter(([,re])=>{ re.lastIndex=0; return re.test(d.title||''); }).map(([k])=>k);
+  LOC_MARKS.forEach(([,re])=>re.lastIndex=0);
+  let sc = 82;
+  sc -= 75*(marked/n);
+  if(marked) why.push(`${marked} de ${titles.length} títulos citam ${Object.entries(hits).sort((a,b)=>b[1].size-a[1].size).slice(0,2).map(([k,w])=>`${k} (${[...w].slice(0,4).join(', ')})`).join(' e ')}`);
+  if(chHit.length){ sc -= 12; why.push(`O nome do canal já aponta para ${chHit[0]}`); }
+  const lang = guessLang(titles.join(' ')) || 'en';
+  if(d.country==='BR'){ sc += 15; why.push('Canal brasileiro: o conteúdo já está no contexto daqui'); }
+  else if(d.country && LOC_HOME[lang] && !LOC_HOME[lang].split(' ').includes(d.country)){ sc -= 12; why.push(`Canal de ${REGION[d.country]||d.country} falando ${(LANGS[lang]?.[0]||lang).toLowerCase()}: tende a tratar da própria cultura`); }
+  const badT = (d.topics||[]).filter(t=>LOC_TOPIC_BAD[t]);
+  if(badT.length){ sc -= 10; why.push(`O YouTube classifica o canal em ${badT.map(t=>LOC_TOPIC_BAD[t]).join(' e ')}, temas que mudam muito de país para país`); }
+  const us = univ/n;
+  if(us>=.3){ sc += 18*us; why.push(`Tema universal em ${univ} de ${titles.length} títulos (ciência, espaço, história, mente, dinheiro…)`); }
+  if(!why.length) why.push('Nenhuma marca cultural forte nos títulos');
+  const auto = Math.round(clamp(sc/100, .05, 1)*100);
+  const ov = LS.get('local',{})[d.id];
+  const score = ov ? {f:85, m:55, d:20}[ov] : auto;
+  return {score, auto, ov, why};
+}
+const locLabel = n => n>=70 ? ['good','Fácil','Traduzir e adaptar','Dá para seguir os roteiros de perto: troque nomes, moedas e exemplos por equivalentes brasileiros.']
+  : n>=40 ? ['warn','Média','Adaptar com cuidado','Aproveite a estrutura dos vídeos, mas reescreva as partes que dependem da cultura de lá.']
+  : ['bad','Difícil','Copiar só o formato','Traduzir não funciona aqui. Copie o estilo, o ritmo e a thumbnail, mas com histórias e referências daqui.'];
+function renderLoc(d, s){
+  const box = $('#dLoc'); if(!box) return;
+  const L = locScore(d, s), [c,t,path,expl] = locLabel(L.score);
+  box.innerHTML = `
+    <div class="hd"><b>Localização para o Brasil</b><span class="tag ${c==='good'?'ok':c==='warn'?'mid':'hot'}">${t}</span>${L.ov?'<span class="mut" style="font-size:12px">ajustado por você</span>':''}</div>
+    <div class="path">Caminho: <b>${path}.</b> ${expl}</div>
+    <ul>${L.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+    <div class="ov"><span>Discorda? Ajuste:</span><div class="seg" id="locSeg">${[['','Automático'],['f','Fácil'],['m','Média'],['d','Difícil']].map(([k,tx])=>`<button data-k="${k}" class="${(L.ov||'')===k?'on':''}">${tx}${k===''?` (${locLabel(L.auto)[1].toLowerCase()})`:''}</button>`).join('')}</div></div>`;
+  $$('#locSeg button').forEach(b=>b.onclick=()=>{
+    const all = LS.get('local',{}); if(b.dataset.k) all[d.id]=b.dataset.k; else delete all[d.id]; LS.set('local', all);
+    const al = LS.get('alvos',{}); if(al[d.id]){ al[d.id].loc = locScore(d,s).score; LS.set('alvos', al); }
+    renderVerdict(d, s);
+  });
+}
 function inediLabel(n){ return n>=80 ? ['good','Inédito'] : n>=50 ? ['warn','Pouco modelado'] : ['bad','Já muito modelado']; }
 function renderVerdict(d, s){
-  const de = desempenho(d, s), md = LS.get('modelagens',{})[d.id], fin = notaFinal(de, md);
+  const de = desempenho(d, s), md = LS.get('modelagens',{})[d.id], lo = locScore(d, s), fin = notaFinal(de, md, lo.score);
   const box = $('#dVerdict'); if(!box) return;
+  const [lc, ll] = locLabel(lo.score);
   const [ic, il] = md ? inediLabel(md.inedit) : ['',''];
   box.innerHTML = `
     <div class="stat main"><div class="k">Nota do alvo</div><div class="v">${fin==null?'—':fin}<span class="mut" style="font-size:15px;font-weight:500"> / 100</span></div><div class="s">${fin==null?'verifique as modelagens para fechar a nota':fin>=65?'Ótimo para modelar do zero':fin>=45?'Vale considerar':'Melhor procurar outro'}</div></div>
     <div class="stat"><div class="k">Desempenho</div><div class="v">${de}</div><div class="s">alcance, vídeos que explodem e idade</div></div>
-    <div class="stat"><div class="k">Ineditismo</div><div class="v" style="${ic==='good'?'color:var(--ok)':ic==='warn'?'color:var(--amber)':ic==='bad'?'color:var(--red2)':''}">${md?md.inedit:'—'}</div><div class="s">${md?`${il} · ${md.likely.length} ${md.likely.length===1?'cópia provável':'cópias prováveis'}`:'ainda não verificado'}</div></div>`;
+    <div class="stat"><div class="k">Ineditismo</div><div class="v" style="${ic==='good'?'color:var(--ok)':ic==='warn'?'color:var(--amber)':ic==='bad'?'color:var(--red2)':''}">${md?md.inedit:'—'}</div><div class="s">${md?`${il} · ${md.likely.length} ${md.likely.length===1?'cópia provável':'cópias prováveis'}`:'ainda não verificado'}</div></div>
+    <div class="stat"><div class="k">Localização</div><div class="v" style="${lc==='good'?'color:var(--ok)':lc==='warn'?'color:var(--amber)':'color:var(--red2)'}">${lo.score}</div><div class="s">${ll==='Média'?'Adaptação média':ll+' de adaptar'} para o Brasil</div></div>`;
+  renderLoc(d, s);
 }
 
 /* ================= MODELAGENS ================= */
@@ -1326,7 +1399,7 @@ function renderV(){
 /* ================= ARQUIVO ================= */
 let mSort = {k:'score', d:-1};
 function renderArquivo(){
-  const m = LS.get('matriz',[]), mds = LS.get('modelagens',{}); const al = Object.values(LS.get('alvos',{})).map(a=>({...a, nota: a.desemp!=null && mds[a.id] ? notaFinal(a.desemp, mds[a.id]) : null, mdx: mds[a.id]})).sort((a,b)=>((b.nota??-1)-(a.nota??-1)) || (b.saved-a.saved));
+  const m = LS.get('matriz',[]), mds = LS.get('modelagens',{}); const al = Object.values(LS.get('alvos',{})).map(a=>({...a, nota: a.desemp!=null && mds[a.id] ? notaFinal(a.desemp, mds[a.id], a.loc) : null, mdx: mds[a.id]})).sort((a,b)=>((b.nota??-1)-(a.nota??-1)) || (b.saved-a.saved));
   $('#mCount').textContent = m.length ? `${m.length} ${m.length>1?'linhas':'linha'}` : '';
   $('#aCount').textContent = al.length ? `${al.length}` : '';
   const val = (r,k) => k==='country'?C[r.code].name : k==='rpm'?(r.rpm[0]+r.rpm[1]) : r[k];
@@ -1341,7 +1414,7 @@ function renderArquivo(){
   $$('#mOut [data-del]').forEach(b=>b.onclick=()=>{ const [n,c]=b.dataset.del.split('|'); LS.set('matriz', LS.get('matriz',[]).filter(r=>!(r.niche===n && r.code===c))); renderArquivo(); });
   $('#aOut').innerHTML = al.length ? `<div class="alvos">${al.map(a=>`<div class="alvo"><img src="${esc(a.avatar)}" alt="" referrerpolicy="no-referrer"><div>
       <div class="n">${esc(a.title)}</div><div class="s">${fmt(a.subs)} inscritos · mediana ${fmt(a.med)}${a.created?` · ${ageLabel(a.created)}`:''}</div>
-      <div class="s" style="margin-top:4px;color:var(--mut2)">${a.nota!=null?`Nota <b style="color:var(--ink)">${a.nota}</b> · `:''}${a.mdx?(a.mdx.likely.length?`modelado ${a.mdx.likely.length}× (${Object.entries(a.mdx.byLang).map(([L,n])=>(LANGS[L]?LANGS[L][1]:L)+' '+n).join(' ')})`:'nenhuma modelagem encontrada'):'modelagens não verificadas'}</div>
+      <div class="s" style="margin-top:4px;color:var(--mut2)">${a.nota!=null?`Nota <b style="color:var(--ink)">${a.nota}</b> · `:''}${a.loc!=null?`localização ${locLabel(a.loc)[1].toLowerCase()} · `:''}${a.mdx?(a.mdx.likely.length?`modelado ${a.mdx.likely.length}× (${Object.entries(a.mdx.byLang).map(([L,n])=>(LANGS[L]?LANGS[L][1]:L)+' '+n).join(' ')})`:'nenhuma modelagem encontrada'):'modelagens não verificadas'}</div>
       ${a.notes?`<div class="x">${esc(a.notes)}</div>`:''}
       <div class="acts"><button class="btn sm" data-ch="${esc(a.id)}">Abrir dossiê</button><button class="btn sm" data-rm="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`
     : `<div class="empty"><b>Nenhum alvo salvo.</b><br>Abra o dossiê de um canal e clique em “Salvar como alvo”.</div>`;
@@ -1356,11 +1429,11 @@ $('#mCsv').onclick = async () => {
     ...m.map(r=>[r.niche,C[r.code].name,r.score,verdict(r.score)[1],Math.round(r.med||0),r.small,r.n,r.fresh,r.chans,Math.round(r.big*100),r.rpm[0].toFixed(2),r.rpm[1].toFixed(2),r.q,r.days,new Date(r.at).toISOString().slice(0,10)].map(q).join(','))].join('\n');
   toast(await copy(csv) ? 'CSV copiado: cole no Google Sheets' : 'Não consegui copiar');
 };
-$('#bkCopy').onclick = async () => { const b=JSON.stringify({sorge:1, matriz:LS.get('matriz',[]), alvos:LS.get('alvos',{}), modelagens:LS.get('modelagens',{})}); $('#bkTxt').value=b; toast(await copy(b)?'Backup copiado':'Backup no campo abaixo: copie à mão'); };
+$('#bkCopy').onclick = async () => { const b=JSON.stringify({sorge:1, matriz:LS.get('matriz',[]), alvos:LS.get('alvos',{}), modelagens:LS.get('modelagens',{}), local:LS.get('local',{})}); $('#bkTxt').value=b; toast(await copy(b)?'Backup copiado':'Backup no campo abaixo: copie à mão'); };
 $('#bkLoad').onclick = () => {
   try{ const b=JSON.parse($('#bkTxt').value); if(!b || b.sorge!==1) throw 0;
     if(!confirm('Restaurar substitui a matriz e os alvos deste navegador. Continuar?')) return;
-    LS.set('matriz', Array.isArray(b.matriz)?b.matriz:[]); LS.set('alvos', b.alvos&&typeof b.alvos==='object'?b.alvos:{}); LS.set('modelagens', b.modelagens&&typeof b.modelagens==='object'?b.modelagens:{}); renderArquivo(); toast('Backup restaurado');
+    LS.set('matriz', Array.isArray(b.matriz)?b.matriz:[]); LS.set('alvos', b.alvos&&typeof b.alvos==='object'?b.alvos:{}); LS.set('modelagens', b.modelagens&&typeof b.modelagens==='object'?b.modelagens:{}); if(b.local&&typeof b.local==='object') LS.set('local', b.local); renderArquivo(); toast('Backup restaurado');
   }catch{ toast('Esse texto não é um backup do Sorge'); }
 };
 
