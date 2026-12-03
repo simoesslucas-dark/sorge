@@ -199,6 +199,12 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 @media(max-width:900px){.tr{grid-template-columns:40px 120px minmax(0,1fr)}.tr .acts{grid-column:1/-1;flex-direction:row;justify-content:flex-end}.tr .rk{font-size:26px}}
 @media(max-width:560px){.tr{grid-template-columns:34px minmax(0,1fr)}.tr .th{grid-column:2}.tr>div:nth-child(3){grid-column:2}.rhead{grid-template-columns:1fr}}
 
+/* ---------- estreantes ---------- */
+.newbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.newbar .lbl2{font-size:12px;color:var(--mut);font-family:var(--mono)}
+.vc .stre{font-family:var(--mono);font-size:10.5px;color:#fff;background:var(--red);border-radius:999px;padding:0 7px;box-shadow:0 0 10px rgba(255,42,61,.5)}
+.tr .stre{font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;background:var(--red);border-radius:999px;padding:1px 8px;box-shadow:0 0 10px rgba(255,42,61,.5)}
+
 /* ---------- nota do alvo + modelagens ---------- */
 .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .verdict .stat .v{font-size:28px}
@@ -621,7 +627,7 @@ $$('#hDur button').forEach(b=>b.onclick=()=>{ hDur=b.dataset.d; $$('#hDur button
 $('#hCost').textContent = '≈ 102 unidades de cota por caçada · resultados ficam guardados por 24 h';
 $('#hQ').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#huntBtn').click(); });
 
-let lastHunt = null, huntSort = 'mult', huntMax = 0;
+let lastHunt = null, huntSort = 'mult', huntMax = 0, huntNew = false;
 $('#huntBtn').onclick = async () => {
   const q = $('#hQ').value.trim();
   if(!q){ toast('Escreva um termo de busca'); $('#hQ').focus(); return; }
@@ -644,7 +650,7 @@ function vidCard(v){
     <div class="vmeta"><span class="mult ${v.mult==null?'na':hot?'hot':''}" title="views do vídeo ÷ inscritos do canal">${fmtX(v.mult)}</span><span><b>${fmt(v.subs)}</b> inscritos · <b>${fmt(v.views)}</b> views</span></div>
     <a class="thumb" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="dur">${durLabel(v.sec)}</span></a>
     <a class="vt" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
-    <div class="vc"><a href="#dossie" data-ch="${esc(v.channelId)}" title="Abrir dossiê do canal">${esc(v.channelTitle)}</a><span>·</span><span>${ago(v.published)}</span>${fresh?'<span class="new" title="Canal criado há menos de 1 ano">canal novo</span>':''}</div>
+    <div class="vc"><a href="#dossie" data-ch="${esc(v.channelId)}" title="Abrir dossiê do canal">${esc(v.channelTitle)}</a><span>·</span><span>${ago(v.published)}</span>${v.newInfo?`<span class="stre" title="Data do 1º vídeo do canal e média de views por dia desde então">${esc(v.newInfo)}</span>`:fresh?'<span class="new" title="Canal criado há menos de 1 ano">canal novo</span>':''}</div>
   </article>`;
 }
 function renderHunt(){
@@ -652,6 +658,7 @@ function renderHunt(){
   const st = huntStats(h.videos), cc=C[h.country];
   let vs = [...h.videos];
   if(huntMax) vs = vs.filter(v=>v.subs!=null && v.subs<huntMax);
+  if(huntNew) vs = vs.map(v=>{ const ns=newStat(v); return ns && ns.vpd>=newVpd ? {...v, newInfo:newBadge(ns), _vpd:ns.vpd} : null; }).filter(Boolean);
   vs.sort(huntSort==='mult' ? (a,b)=>(b.mult??-1)-(a.mult??-1) : huntSort==='views' ? (a,b)=>b.views-a.views : (a,b)=>Date.parse(b.published)-Date.parse(a.published));
   $('#huntOut').innerHTML = `
     <div class="sum">
@@ -663,10 +670,27 @@ function renderHunt(){
     <div class="toolbar">
       <div class="seg" id="sortSeg"><button data-s="mult">Maior x</button><button data-s="views">Mais views</button><button data-s="new">Mais recentes</button></div>
       <div class="seg" id="maxSeg"><button data-m="0">Todos os canais</button><button data-m="100000">&lt; 100 mil</button><button data-m="10000">&lt; 10 mil</button></div>
+      <button class="btn sm ${huntNew?'red':'outline-red'}" id="newBtn" title="Só canais cujo 1º vídeo saiu há poucos dias e que já estão performando">Estreantes</button>
       <span class="grow"></span>
       <span class="mut mono" style="font-size:12px">${h.cached?'do cache · ':''}${new Date(h.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span>
     </div>
-    ${vs.length ? `<div class="grid">${vs.map(vidCard).join('')}</div>` : `<div class="empty"><b>Nenhum vídeo aqui.</b><br>Tente outro termo, um período maior ou tire o filtro de tamanho do canal.</div>`}`;
+    ${huntNew ? newBar('hNewBar') : ''}
+    ${vs.length ? `<div class="grid">${vs.map(vidCard).join('')}</div>` : huntNew ? `<div class="empty"><b>Nenhum estreante performando aqui.</b><br>Aumente a janela de dias, baixe o mínimo de views por dia ou cace com “Últimos 30 dias”.</div>` : `<div class="empty"><b>Nenhum vídeo aqui.</b><br>Tente outro termo, um período maior ou tire o filtro de tamanho do canal.</div>`}`;
+  if(huntNew) bindNewBar('hNewBar', renderHunt);
+  $('#newBtn').onclick = async () => {
+    if(huntNew){ huntNew=false; renderHunt(); return; }
+    const ids = [...new Set(h.videos.filter(newCand).map(v=>v.channelId))];
+    const todo = ids.filter(id=>!firstInfo(id)).length;
+    if(todo){
+      try{
+        await ensureAuth(); busy(true);
+        $('#newBtn').disabled = true;
+        await checkFirsts(ids, n=>{ $('#newBtn').textContent = `Verificando ${n}/${todo}…`; });
+      }catch(e){ toast(e.message, 5000); }
+      finally{ busy(false); }
+    }
+    huntNew = true; renderHunt();
+  };
   $$('#sortSeg button').forEach(b=>{ b.classList.toggle('on', b.dataset.s===huntSort); b.onclick=()=>{ huntSort=b.dataset.s; renderHunt(); }; });
   $$('#maxSeg button').forEach(b=>{ b.classList.toggle('on', +b.dataset.m===huntMax); b.onclick=()=>{ huntMax=+b.dataset.m; renderHunt(); }; });
 }
@@ -674,6 +698,57 @@ document.addEventListener('click', e=>{
   const a = e.target.closest('[data-ch]'); if(!a) return;
   e.preventDefault(); openDossier(a.dataset.ch);
 });
+
+/* ================= ESTREANTES (1º vídeo recente) ================= */
+// O YouTube só informa quando o canal foi criado. Para saber o 1º vídeo, lemos a lista de uploads (1 unidade por canal).
+// Só vale para canais com até 50 vídeos: se a lista tem mais de uma página, o canal não é estreante.
+const FIRST_TTL = 2*864e5;
+let newDays = +LS.get('newDays', 21), newVpd = +LS.get('newVpd', 1000);
+const newCand = v => v.chVideos>0 && v.chVideos<=50;
+function firstInfo(chId){ const e = LS.get('first',{})[chId]; return e && Date.now()-e.t<FIRST_TTL ? e : null; }
+async function fetchFirst(chId){
+  let e = firstInfo(chId); if(e) return e;
+  try{
+    const r = await api('playlistItems', {part:'contentDetails', playlistId:'UU'+chId.slice(2), maxResults:50}, 1);
+    const ds = (r.items||[]).map(i=>i.contentDetails?.videoPublishedAt).filter(Boolean).sort();
+    e = {t:Date.now(), first: r.nextPageToken ? null : (ds[0]||null), many: !!r.nextPageToken, n:(r.items||[]).length};
+  }catch(err){
+    if(!/^YouTube:/.test(err.message)) throw err;      // cota ou login: interrompe
+    e = {t:Date.now(), first:null, many:false, n:0};    // lista indisponível: ignora o canal
+  }
+  const all = LS.get('first',{}); all[chId] = e;
+  const ks = Object.keys(all); if(ks.length>800) ks.sort((a,b)=>all[a].t-all[b].t).slice(0,ks.length-800).forEach(k=>delete all[k]);
+  LS.set('first', all); return e;
+}
+async function checkFirsts(chIds, onStep){
+  const todo = [...new Set(chIds)].filter(id=>!firstInfo(id));
+  let done = 0;
+  const worker = async () => { while(todo.length){ const id = todo.shift(); await fetchFirst(id); onStep && onStep(++done); } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+}
+// dados de estreante de um canal (null se não for estreante na janela escolhida)
+function newStat(v){
+  const e = firstInfo(v.channelId); if(!e || !e.first) return null;
+  const days = (Date.now()-Date.parse(e.first))/864e5; if(days > newDays) return null;
+  const vpd = (v.chViews||v.views||0)/Math.max(days,1);
+  return {days, vpd, first:e.first};
+}
+const daysLabel = d => d<1 ? 'hoje' : Math.round(d)===1 ? 'há 1 dia' : `há ${Math.round(d)} dias`;
+const newBadge = ns => `1º vídeo ${daysLabel(ns.days)} · ${fmt(ns.vpd)} views/dia`;
+function newBar(id){
+  return `<div class="newbar" id="${id}">
+    <span class="lbl2">1º vídeo há até</span>
+    <div class="seg" data-k="days">${[7,14,21,30].map(d=>`<button data-v="${d}" class="${d===newDays?'on':''}">${d} dias</button>`).join('')}</div>
+    <span class="lbl2">performando com</span>
+    <div class="seg" data-k="vpd">${[[0,'qualquer'],[1000,'1 mil+/dia'],[5000,'5 mil+/dia'],[20000,'20 mil+/dia']].map(([v,t])=>`<button data-v="${v}" class="${v===newVpd?'on':''}">${t}</button>`).join('')}</div>
+  </div>`;
+}
+function bindNewBar(id, rerender){
+  $$(`#${id} .seg`).forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(sg.dataset.k==='days'){ newDays=+b.dataset.v; LS.set('newDays',newDays); } else { newVpd=+b.dataset.v; LS.set('newVpd',newVpd); }
+    rerender();
+  }));
+}
 
 /* ================= RADAR GERAL ================= */
 const RADAR_NICHES = NICHES.filter(n=>n.id!=='custom');
@@ -727,7 +802,14 @@ $('#rBtn').onclick = async () => {
   vids.forEach(v=>{ v.find = findScore(v); const b = best[v.channelId]; if(!b || v.find>b.find) best[v.channelId] = v; });
   const topCh = Object.values(best).sort((a,b)=>b.find-a.find).slice(0,10);
   const topVid = [...vids].filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).sort((a,b)=>(b.mult??-1)-(a.mult??-1)).slice(0,8);
-  const radar = {at:Date.now(), days:rDays, codes, partial: fail ? (fail.message||String(fail)) : null,
+  // candidatos a estreante: melhor vídeo de cada canal com até 50 vídeos (os 80 com mais views)
+  const cands = Object.values(best).filter(newCand).sort((a,b)=>b.views-a.views).slice(0,80)
+    .map(v=>({id:v.id, title:v.title, thumb:v.thumb, views:v.views, mult:v.mult, sec:v.sec, published:v.published, channelId:v.channelId, channelTitle:v.channelTitle, subs:v.subs, chViews:v.chViews, chVideos:v.chVideos, chCreated:v.chCreated, niche:v.niche, nicheName:v.nicheName, code:v.code}));
+  if(!fail && cands.length){
+    try{ await checkFirsts(cands.map(c=>c.channelId), n=>{ $('#rOut').innerHTML = loading(`Procurando estreantes: ${n} de ${cands.filter(c=>!firstInfo(c.channelId)).length+n} canais…`); }); }
+    catch(e){ fail = e; }
+  }
+  const radar = {at:Date.now(), days:rDays, codes, partial: fail ? (fail.message||String(fail)) : null, cands,
     topCh, topVid, rows:rows.map(r=>({niche:r.niche, name:r.name, code:r.code, q:r.q, score:r.score, med:r.st.med, small:r.st.small, n:r.st.n, fresh:r.st.fresh, chans:r.st.chans, big:r.st.bigShare, rpm:r.rpm}))};
   LS.set('radar', radar);
   renderRadar();
@@ -749,6 +831,8 @@ function renderRadar(){
     <h2 class="h2">Top 10 canais <span class="count">${r.codes.map(c=>C[c].flag).join(' ')} · ${r.days==='30'?'últimos 30 dias':r.days==='90'?'últimos 3 meses':'últimos 6 meses'} · ${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></h2>
     <div class="toplist">${r.topCh.map(trow).join('')}</div>
     <p class="legend" style="margin-top:12px"><span><b>Força</b> (0 a 100): quanto o melhor vídeo passou do tamanho do canal 45% · canal novo 25% · canal pequeno 15% · tamanho do vídeo 15%. No dossiê, verifique se o canal já foi modelado.</span></p>
+    <h2 class="h2">Estreantes <span class="count">canais com o 1º vídeo recente que já estão performando</span></h2>
+    <div id="rNew"></div>
     <h2 class="h2">Nichos mais quentes <span class="count">nota de viabilidade · clique para caçar</span><span style="flex:1"></span><button class="btn outline-red sm" id="rSave">Salvar na matriz</button></h2>
     <div class="tblwrap"><table class="tbl"><thead><tr><th>Nicho</th><th>Língua</th><th>Nota</th><th>Veredito</th><th>Demanda</th><th>Pequenos explodindo</th><th>Canais novos</th><th>RPM est.</th></tr></thead><tbody>
       ${rows.map(x=>{ const [c,t]=verdict(x.score); return `<tr class="click" data-n="${x.niche}" data-c="${x.code}"><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${C[x.code].flag} ${esc(C[x.code].name)}</td><td>${scoreBar(x.score)}</td><td><span class="tag ${c}">${t}</span></td>
@@ -756,6 +840,7 @@ function renderRadar(){
     </tbody></table></div>
     <h2 class="h2">Vídeos que mais explodiram</h2>
     <div class="grid">${r.topVid.map(vidCard).join('')}</div>`;
+  renderRadarNew(r);
   $$('#rOut tr.click').forEach(tr=>tr.onclick=()=>{
     const n=N[tr.dataset.n], code=tr.dataset.c;
     $('#hNiche').value=n.id; $('#hCountry').value=code; $('#hQ').value=n.q[C[code].lang]; qTouched=false; $('#hDays').value = r.days==='30'?'30':r.days==='90'?'90':'180';
@@ -767,6 +852,33 @@ function renderRadar(){
     r.rows.forEach(x=>{ const row={niche:x.name, code:x.code, score:x.score, med:x.med, small:x.small, n:x.n, fresh:x.fresh, chans:x.chans, big:x.big, rpm:x.rpm, days:r.days, q:x.q, at:r.at};
       const i=m.findIndex(y=>y.niche===x.name && y.code===x.code); i>=0 ? m[i]=row : m.push(row); });
     LS.set('matriz',m); toast(`${r.rows.length} linhas salvas na matriz`);
+  };
+}
+
+function renderRadarNew(r){
+  const box = $('#rNew'); if(!box) return;
+  if(!r.cands){ box.innerHTML = `<div class="empty">Esta varredura é de antes da função Estreantes. Rode uma nova varredura para ver os canais estreantes.</div>`; return; }
+  const pending = r.cands.filter(c=>!firstInfo(c.channelId)).length;
+  const list = r.cands.map(v=>{ const ns=newStat(v); return ns && ns.vpd>=newVpd ? {...v, ns} : null; }).filter(Boolean).sort((a,b)=>b.ns.vpd-a.ns.vpd).slice(0,10);
+  const row = (v,i) => `<div class="tr">
+    <div class="rk">${i+1}</div>
+    <a class="th" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="mult ${v.mult>=10?'hot':''}">${fmtX(v.mult)}</span></a>
+    <div><div class="nm"><a href="#dossie" data-ch="${esc(v.channelId)}">${esc(v.channelTitle)}</a></div>
+      <div class="vt2">${esc(v.title)}</div>
+      <div class="meta2"><span class="stre">1º vídeo ${daysLabel(v.ns.days)}</span><span class="nt">${esc(v.nicheName)}</span><span>${C[v.code].flag}</span><span><b>${fmtInt(v.chVideos)}</b> ${v.chVideos===1?'vídeo':'vídeos'}</span><span><b>${fmt(v.subs)}</b> inscritos</span><span><b>${fmt(v.chViews)}</b> views no canal</span></div></div>
+    <div class="acts"><div class="sc"><b>${fmt(v.ns.vpd)}</b>views/dia</div><button class="btn sm" data-ch="${esc(v.channelId)}">Dossiê →</button></div>
+  </div>`;
+  box.innerHTML = newBar('rNewBar') + (list.length ? `<div class="toplist">${list.map(row).join('')}</div>`
+      : `<div class="empty"><b>Nenhum estreante nessa janela.</b><br>Aumente a janela de dias ou baixe o mínimo de views por dia. Varreduras de “30 dias” trazem mais estreantes.</div>`)
+    + (pending ? `<div class="formfoot"><span class="mut grow">${pending} ${pending>1?'canais ainda não verificados':'canal ainda não verificado'} (≈ ${pending} ${pending>1?'unidades':'unidade'} de cota)</span><button class="btn sm outline-red" id="rNewCheck">Verificar agora</button></div>` : '')
+    + `<p class="legend" style="margin-top:10px"><span>Views por dia = views totais do canal ÷ dias desde o 1º vídeo. Só entram canais com até 50 vídeos.</span></p>`;
+  bindNewBar('rNewBar', ()=>renderRadarNew(r));
+  const b = $('#rNewCheck');
+  if(b) b.onclick = async () => {
+    try{ await ensureAuth(); busy(true); b.disabled=true;
+      await checkFirsts(r.cands.map(c=>c.channelId), n=>{ b.textContent=`Verificando ${n}/${pending}…`; }); }
+    catch(e){ toast(e.message, 5000); }
+    finally{ busy(false); renderRadarNew(r); }
   };
 }
 
