@@ -309,12 +309,11 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 <main>
 <!-- ================= RADAR ================= -->
 <section class="view wrap" id="v-radar">
-  <div class="rhead">
-    <div>
-      <div class="kicker">Radar geral · todos os nichos</div>
-      <h1 class="h1">O que está explodindo<br>no mundo dark agora.</h1>
-      <p class="lead">O Sorge varre todos os nichos da lista de uma vez e mostra os 10 canais com os achados mais fortes: vídeos que passaram muito do tamanho do canal, de preferência em canais novos e pequenos. Depois é só abrir o dossiê ou aprofundar na Caçada.</p>
-    </div>
+  <div class="hero" style="padding-top:36px">
+    <div class="biglogo" role="img" aria-label="sorge">s<span class="o" data-o></span>rge</div>
+    <h1 class="h1">O que está explodindo<br>no mundo dark agora.</h1>
+    <p class="lead">O Sorge varre todos os nichos de uma vez e mostra os 10 canais com os achados mais fortes: vídeos que passaram muito do tamanho do canal, de preferência em canais novos e pequenos.</p>
+    <div class="flow"><span>Radar</span><span>Caçada</span><span>Dossiê</span><span>Modelagens</span><span>Canal novo</span></div>
   </div>
   <div class="panel" style="margin-top:24px">
     <div class="f"><label>Países da varredura</label><div class="chips" id="rCountries"></div></div>
@@ -329,11 +328,10 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 
 <!-- ================= CAÇADA ================= -->
 <section class="view wrap hide" id="v-cacada">
-  <div class="hero" id="huntHero">
-    <div class="biglogo" role="img" aria-label="sorge">s<span class="o" data-o></span>rge</div>
+  <div id="huntHero" style="margin-bottom:24px">
+    <div class="kicker">Caçada por nicho</div>
     <h1 class="h1">Ache o vídeo que explodiu.<br>Em qualquer país.</h1>
     <p class="lead">Escolha o nicho e o país. O Sorge caça no YouTube os vídeos que fizeram muito mais views do que o tamanho do canal, o sinal mais claro de tema quente.</p>
-    <div class="flow"><span>Caçada</span><span>Dossiê</span><span>Viabilidade</span><span>Matriz</span><span>Canal novo</span></div>
   </div>
 
   <div class="panel" id="huntForm">
@@ -615,7 +613,7 @@ $('#huntBtn').onclick = async () => {
     if(!cacheGet(['h',q,params.country,params.days,params.dur].join('|'))) await ensureAuth();
     $('#huntOut').innerHTML = loading('Caçando em '+C[params.country].name+'…');
     lastHunt = await hunt(params);
-    $('#huntHero').classList.add('hide');
+    
     renderHunt();
   }catch(e){ $('#huntOut').innerHTML = errBox(e); }
   finally{ btn.disabled=false; busy(false); }
@@ -1149,7 +1147,7 @@ function renderV(){
     const r=v.rows.find(x=>x.code===tr.dataset.code); lastHunt=r.hunt; huntSort='mult'; huntMax=0;
     $('#hCountry').value=r.code; $('#hQ').value=r.q; qTouched=true; $('#hDays').value=v.days; hDur='any'; $$('#hDur button').forEach(b=>b.classList.toggle('on',b.dataset.d==='any'));
     if(v.niche!=='custom') $('#hNiche').value=v.niche;
-    location.hash='#cacada'; $('#huntHero').classList.add('hide'); renderHunt();
+    location.hash='#cacada';  renderHunt();
   });
   $('#vSave').onclick = () => {
     const m = LS.get('matriz',[]);
