@@ -174,6 +174,31 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 .notes{width:100%;min-height:90px;resize:vertical}
 .dfoot{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
+/* ---------- radar ---------- */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.rhead .o{font-size:1em}
+.rbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:22px}
+.rbar .meta{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.toplist{display:grid;gap:10px}
+.tr{display:grid;grid-template-columns:54px 168px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 12px;transition:border-color .15s}
+.tr:hover{border-color:#3a3a3a}
+.tr .rk{font-size:34px;font-weight:800;letter-spacing:-.04em;text-align:center;color:var(--dim)}
+.tr:nth-child(-n+3) .rk{color:var(--red);text-shadow:0 0 16px rgba(255,42,61,.5)}
+.tr .th{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#161616}
+.tr .th img{width:100%;height:100%;object-fit:cover}
+.tr .th .mult{position:absolute;left:6px;top:6px}
+.tr .nm{font-weight:700;font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.tr .nm a:hover{text-decoration:underline;text-underline-offset:3px}
+.tr .vt2{font-size:13.5px;color:var(--mut2);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tr .meta2{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.tr .meta2 b{color:var(--ink);font-weight:600}
+.tr .nt{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--mut2)}
+.tr .acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.tr .sc{font-family:var(--mono);font-size:12px;color:var(--mut);text-align:center}
+.tr .sc b{display:block;font-size:22px;color:var(--ink);font-family:var(--sans);font-weight:700}
+@media(max-width:900px){.tr{grid-template-columns:40px 120px minmax(0,1fr)}.tr .acts{grid-column:1/-1;flex-direction:row;justify-content:flex-end}.tr .rk{font-size:26px}}
+@media(max-width:560px){.tr{grid-template-columns:34px minmax(0,1fr)}.tr .th{grid-column:2}.tr>div:nth-child(3){grid-column:2}.rhead{grid-template-columns:1fr}}
+
 /* ---------- nota do alvo + modelagens ---------- */
 .verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .verdict .stat .v{font-size:28px}
@@ -265,8 +290,9 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 
 <header class="top">
   <div class="wrap bar">
-    <a class="logo" href="#cacada" aria-label="Sorge">s<span class="o" data-o></span>rge</a>
+    <a class="logo" href="#radar" aria-label="Sorge">s<span class="o" data-o></span>rge</a>
     <nav class="tabs" id="tabs">
+      <a href="#radar" data-v="radar">Radar</a>
       <a href="#cacada" data-v="cacada">Caçada</a>
       <a href="#dossie" data-v="dossie">Dossiê</a>
       <a href="#viabilidade" data-v="viabilidade">Viabilidade</a>
@@ -281,8 +307,28 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 
 
 <main>
+<!-- ================= RADAR ================= -->
+<section class="view wrap" id="v-radar">
+  <div class="rhead">
+    <div>
+      <div class="kicker">Radar geral · todos os nichos</div>
+      <h1 class="h1">O que está explodindo<br>no mundo dark agora.</h1>
+      <p class="lead">O Sorge varre todos os nichos da lista de uma vez e mostra os 10 canais com os achados mais fortes: vídeos que passaram muito do tamanho do canal, de preferência em canais novos e pequenos. Depois é só abrir o dossiê ou aprofundar na Caçada.</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:24px">
+    <div class="f"><label>Países da varredura</label><div class="chips" id="rCountries"></div></div>
+    <div class="formfoot">
+      <div class="seg" id="rDays" role="group" aria-label="Período"><button data-d="30">30 dias</button><button data-d="90">3 meses</button><button data-d="180">6 meses</button></div>
+      <span class="mut grow" id="rCost"></span>
+      <button class="btn red" id="rBtn">Varrer todos os nichos <span class="arr">→</span></button>
+    </div>
+  </div>
+  <div id="rOut"></div>
+</section>
+
 <!-- ================= CAÇADA ================= -->
-<section class="view wrap" id="v-cacada">
+<section class="view wrap hide" id="v-cacada">
   <div class="hero" id="huntHero">
     <div class="biglogo" role="img" aria-label="sorge">s<span class="o" data-o></span>rge</div>
     <h1 class="h1">Ache o vídeo que explodiu.<br>Em qualquer país.</h1>
@@ -490,7 +536,7 @@ async function api(path, params, cost){
 }
 
 /* ================= CACHE (economiza cota) ================= */
-const CACHE_TTL = 24*3600e3, CACHE_MAX = 24;
+const CACHE_TTL = 24*3600e3, CACHE_MAX = 48;
 function cacheGet(k){ const c=LS.get('cache',{}); const e=c[k]; return e && Date.now()-e.t<CACHE_TTL ? e.v : null; }
 function cachePut(k,v){
   let c=LS.get('cache',{}); c[k]={t:Date.now(),v};
@@ -520,7 +566,7 @@ async function hunt({q, country, days, dur}){
     const t = x.snippet.thumbnails||{};
     return { id:x.id, title:x.snippet.title, thumb:(t.medium||t.high||t.default||{}).url||'', published:x.snippet.publishedAt,
       channelId:x.snippet.channelId, channelTitle:x.snippet.channelTitle, views, likes:+st.likeCount||0, comments:+st.commentCount||0, sec,
-      subs, chCreated:c?.snippet?.publishedAt||null, chVideos:+cs.videoCount||0, chViews:+cs.viewCount||0,
+      subs, chCreated:c?.snippet?.publishedAt||null, chVideos:+cs.videoCount||0, chViews:+cs.viewCount||0, chAvatar:(c?.snippet?.thumbnails?.default||{}).url||'',
       mult: subs ? views/subs : null };
   }).filter(x=> dur!=='any' || x.sec>180); // fora os Shorts (até 3 min)
   const out = {videos, at:Date.now(), q, country, days, dur};
@@ -611,6 +657,101 @@ document.addEventListener('click', e=>{
   const a = e.target.closest('[data-ch]'); if(!a) return;
   e.preventDefault(); openDossier(a.dataset.ch);
 });
+
+/* ================= RADAR GERAL ================= */
+const RADAR_NICHES = NICHES.filter(n=>n.id!=='custom');
+let rSel = new Set(LS.get('rCountries',['US']));
+let rDays = LS.get('rDays','90');
+$('#rCountries').innerHTML = COUNTRIES.map(c=>`<span class="chip${rSel.has(c.code)?' on':''}" data-c="${c.code}" role="checkbox" aria-checked="${rSel.has(c.code)}" tabindex="0">${c.flag} ${esc(c.name)}</span>`).join('');
+const rKey = (code, n) => ['h', n.q[C[code].lang], code, rDays, 'any'].join('|');
+function rCost(){
+  const jobs = [...rSel].flatMap(c=>RADAR_NICHES.map(n=>rKey(c,n)));
+  const todo = jobs.filter(k=>!cacheGet(k)).length;
+  $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'países':'país'} · ≈ ${fmtInt(todo*102)} unidades de cota${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos um país';
+}
+$$('#rCountries .chip').forEach(ch=>{ const tog=()=>{ const c=ch.dataset.c; rSel.has(c)?rSel.delete(c):rSel.add(c); ch.classList.toggle('on'); ch.setAttribute('aria-checked',rSel.has(c)); LS.set('rCountries',[...rSel]); rCost(); };
+  ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
+$$('#rDays button').forEach(b=>{ b.classList.toggle('on', b.dataset.d===rDays); b.onclick=()=>{ rDays=b.dataset.d; LS.set('rDays',rDays); $$('#rDays button').forEach(x=>x.classList.toggle('on',x===b)); rCost(); }; });
+rCost();
+
+// força do achado de um canal: quanto passou do tamanho do canal, se é novo, se é pequeno e o tamanho do vídeo
+function findScore(v){
+  const multS = v.mult ? clamp(Math.log10(Math.max(v.mult,1))/2) : 0;                    // 1x → 0 · 100x → 1
+  const age = v.chCreated ? ageMonths(v.chCreated) : 48;
+  const youngS = clamp(1-(age-6)/42);                                                  // até 6 meses → 1 · 48+ → 0
+  const smallS = v.subs==null ? .3 : clamp(1-(Math.log10(Math.max(v.subs,1))-4.7)/1.3); // até 50 mil → 1 · 1 mi+ → 0
+  const viewS = clamp((Math.log10(Math.max(v.views,1))-5)/2);                          // 100 mil → 0 · 10 mi → 1
+  return Math.round(100*(.45*multS + .25*youngS + .15*smallS + .15*viewS));
+}
+$('#rBtn').onclick = async () => {
+  const codes = COUNTRIES.map(c=>c.code).filter(c=>rSel.has(c));
+  if(!codes.length){ toast('Escolha pelo menos um país'); return; }
+  const jobs = codes.flatMap(code=>RADAR_NICHES.map(n=>({code, n})));
+  const need = jobs.filter(j=>!cacheGet(rKey(j.code,j.n))).length*102;
+  if(need > 10000-quotaUsed() && !confirm(`A varredura usa cerca de ${fmtInt(need)} unidades e a cota de hoje pode não bastar. O Sorge mostra o que conseguir buscar. Continuar?`)) return;
+  const btn=$('#rBtn'); btn.disabled=true; busy(true);
+  const rows=[], vids=[]; let fail=null;
+  try{
+    if(need) await ensureAuth();
+    for(const [i,{code,n}] of jobs.entries()){
+      $('#rOut').innerHTML = loading(`Varrendo ${n.name.toLowerCase()} · ${C[code].flag} ${C[code].name} (${i+1} de ${jobs.length})…`) + `<div class="progress"><i style="width:${i/jobs.length*100}%"></i></div>`;
+      let h;
+      try{ h = await hunt({q:n.q[C[code].lang], country:code, days:rDays, dur:'any'}); }
+      catch(e){ fail = e; break; }
+      const st = huntStats(h.videos), rpm = rpmFor(code, n.f);
+      rows.push({niche:n.id, name:n.name, code, q:n.q[C[code].lang], st, rpm, score:scoreRow(st,rpm)});
+      h.videos.forEach(v=>vids.push({...v, niche:n.id, nicheName:n.name, code}));
+    }
+  } catch(e){ fail = e; }
+  finally{ btn.disabled=false; busy(false); rCost(); }
+  if(!rows.length){ $('#rOut').innerHTML = errBox(fail||'Nada encontrado.'); return; }
+  // melhor vídeo de cada canal
+  const best = {};
+  vids.forEach(v=>{ v.find = findScore(v); const b = best[v.channelId]; if(!b || v.find>b.find) best[v.channelId] = v; });
+  const topCh = Object.values(best).sort((a,b)=>b.find-a.find).slice(0,10);
+  const topVid = [...vids].filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).sort((a,b)=>(b.mult??-1)-(a.mult??-1)).slice(0,8);
+  const radar = {at:Date.now(), days:rDays, codes, partial: fail ? (fail.message||String(fail)) : null,
+    topCh, topVid, rows:rows.map(r=>({niche:r.niche, name:r.name, code:r.code, q:r.q, score:r.score, med:r.st.med, small:r.st.small, n:r.st.n, fresh:r.st.fresh, chans:r.st.chans, big:r.st.bigShare, rpm:r.rpm}))};
+  LS.set('radar', radar);
+  renderRadar();
+};
+function renderRadar(){
+  const r = LS.get('radar', null);
+  if(!r){ $('#rOut').innerHTML = `<div class="empty" style="margin-top:26px"><b>Nenhuma varredura ainda.</b><br>Escolha os países e clique em “Varrer todos os nichos”. Com só os EUA, gasta cerca de ${fmtInt(RADAR_NICHES.length*102)} unidades (de 10.000 por dia), e o resultado fica guardado.</div>`; return; }
+  const rows = [...r.rows].sort((a,b)=>b.score-a.score);
+  const trow = (v,i) => `<div class="tr">
+    <div class="rk">${i+1}</div>
+    <a class="th" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="mult ${v.mult>=10?'hot':''}">${fmtX(v.mult)}</span></a>
+    <div><div class="nm"><a href="#dossie" data-ch="${esc(v.channelId)}">${esc(v.channelTitle)}</a></div>
+      <div class="vt2">${esc(v.title)}</div>
+      <div class="meta2"><span class="nt">${esc(v.nicheName)}</span><span>${C[v.code].flag}</span><span><b>${fmt(v.subs)}</b> inscritos</span><span><b>${fmt(v.views)}</b> views</span>${v.chCreated?`<span>canal de ${ageLabel(v.chCreated)}</span>`:''}</div></div>
+    <div class="acts"><div class="sc"><b>${v.find}</b>força</div><button class="btn sm" data-ch="${esc(v.channelId)}">Dossiê →</button></div>
+  </div>`;
+  $('#rOut').innerHTML = `
+    ${r.partial?`<div class="err">A varredura parou no meio: ${esc(r.partial)} Os resultados abaixo são parciais.</div>`:''}
+    <h2 class="h2">Top 10 canais <span class="count">${r.codes.map(c=>C[c].flag).join(' ')} · ${r.days==='30'?'últimos 30 dias':r.days==='90'?'últimos 3 meses':'últimos 6 meses'} · ${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></h2>
+    <div class="toplist">${r.topCh.map(trow).join('')}</div>
+    <p class="legend" style="margin-top:12px"><span><b>Força</b> (0 a 100): quanto o melhor vídeo passou do tamanho do canal 45% · canal novo 25% · canal pequeno 15% · tamanho do vídeo 15%. No dossiê, verifique se o canal já foi modelado.</span></p>
+    <h2 class="h2">Nichos mais quentes <span class="count">nota de viabilidade · clique para caçar</span><span style="flex:1"></span><button class="btn outline-red sm" id="rSave">Salvar na matriz</button></h2>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Nicho</th><th>País</th><th>Nota</th><th>Veredito</th><th>Demanda</th><th>Pequenos explodindo</th><th>Canais novos</th><th>RPM est.</th></tr></thead><tbody>
+      ${rows.map(x=>{ const [c,t]=verdict(x.score); return `<tr class="click" data-n="${x.niche}" data-c="${x.code}"><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${C[x.code].flag} ${esc(C[x.code].name)}</td><td>${scoreBar(x.score)}</td><td><span class="tag ${c}">${t}</span></td>
+        <td class="num">${fmt(x.med)}</td><td class="num">${x.small} <span class="mut">/ ${x.n}</span></td><td class="num">${x.fresh} <span class="mut">/ ${x.chans}</span></td><td class="num">${usd(x.rpm[0])}–${x.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <h2 class="h2">Vídeos que mais explodiram</h2>
+    <div class="grid">${r.topVid.map(vidCard).join('')}</div>`;
+  $$('#rOut tr.click').forEach(tr=>tr.onclick=()=>{
+    const n=N[tr.dataset.n], code=tr.dataset.c;
+    $('#hNiche').value=n.id; $('#hCountry').value=code; $('#hQ').value=n.q[C[code].lang]; qTouched=false; $('#hDays').value = r.days==='30'?'30':r.days==='90'?'90':'180';
+    hDur='any'; $$('#hDur button').forEach(b=>b.classList.toggle('on',b.dataset.d==='any'));
+    location.hash='#cacada'; $('#huntBtn').click();
+  });
+  $('#rSave').onclick = () => {
+    const m = LS.get('matriz',[]);
+    r.rows.forEach(x=>{ const row={niche:x.name, code:x.code, score:x.score, med:x.med, small:x.small, n:x.n, fresh:x.fresh, chans:x.chans, big:x.big, rpm:x.rpm, days:r.days, q:x.q, at:r.at};
+      const i=m.findIndex(y=>y.niche===x.name && y.code===x.code); i>=0 ? m[i]=row : m.push(row); });
+    LS.set('matriz',m); toast(`${r.rows.length} linhas salvas na matriz`);
+  };
+}
 
 /* ================= DOSSIÊ ================= */
 function parseChannel(s){
@@ -1061,12 +1202,13 @@ $('#bkLoad').onclick = () => {
 };
 
 /* ================= NAVEGAÇÃO ================= */
-const VIEWS = ['cacada','dossie','viabilidade','arquivo'];
+const VIEWS = ['radar','cacada','dossie','viabilidade','arquivo'];
 function route(){
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'cacada';
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'radar';
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide', x!==v));
   $$('#tabs a').forEach(a=>a.classList.toggle('on', a.dataset.v===v));
   if(v==='arquivo') renderArquivo();
+  if(v==='radar'){ renderRadar(); rCost(); }
   if(v==='viabilidade') vCost();
   window.scrollTo({top:0});
 }
