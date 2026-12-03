@@ -316,7 +316,7 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
     <div class="flow"><span>Radar</span><span>Caçada</span><span>Dossiê</span><span>Modelagens</span><span>Canal novo</span></div>
   </div>
   <div class="panel" style="margin-top:24px">
-    <div class="f"><label>Países da varredura</label><div class="chips" id="rCountries"></div></div>
+    <div class="f"><label>Línguas da varredura</label><div class="chips" id="rCountries"></div></div>
     <div class="formfoot">
       <div class="seg" id="rDays" role="group" aria-label="Período"><button data-d="30">30 dias</button><button data-d="90">3 meses</button><button data-d="180">6 meses</button></div>
       <span class="mut grow" id="rCost"></span>
@@ -330,15 +330,15 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 <section class="view wrap hide" id="v-cacada">
   <div id="huntHero" style="margin-bottom:24px">
     <div class="kicker">Caçada por nicho</div>
-    <h1 class="h1">Ache o vídeo que explodiu.<br>Em qualquer país.</h1>
-    <p class="lead">Escolha o nicho e o país. O Sorge caça no YouTube os vídeos que fizeram muito mais views do que o tamanho do canal, o sinal mais claro de tema quente.</p>
+    <h1 class="h1">Ache o vídeo que explodiu.<br>Em qualquer língua.</h1>
+    <p class="lead">Escolha o nicho e a língua. O Sorge caça no YouTube os vídeos que fizeram muito mais views do que o tamanho do canal, o sinal mais claro de tema quente.</p>
   </div>
 
   <div class="panel" id="huntForm">
     <div class="form">
       <div class="f c3"><label for="hNiche">Nicho</label><select class="in" id="hNiche"></select></div>
-      <div class="f c4"><label for="hQ">Termo de busca (na língua do país)</label><input class="in" id="hQ" autocomplete="off" spellcheck="false"></div>
-      <div class="f c2"><label for="hCountry">País</label><select class="in" id="hCountry"></select></div>
+      <div class="f c4"><label for="hQ">Termo de busca (na língua escolhida)</label><input class="in" id="hQ" autocomplete="off" spellcheck="false"></div>
+      <div class="f c2"><label for="hCountry">Língua</label><select class="in" id="hCountry"></select></div>
       <div class="f c3"><label for="hDays">Publicados em</label><select class="in" id="hDays">
         <option value="30">Últimos 30 dias</option><option value="90">Últimos 3 meses</option><option value="180" selected>Últimos 6 meses</option><option value="365">Último ano</option><option value="0">Qualquer data</option>
       </select></div>
@@ -374,15 +374,15 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 <!-- ================= VIABILIDADE ================= -->
 <section class="view wrap hide" id="v-viabilidade">
   <div class="kicker">Estudo de viabilidade</div>
-  <h1 class="h1">Esse nicho vale um canal?<br>Compare países lado a lado.</h1>
-  <p class="lead">O Sorge faz uma caçada por país e dá uma nota de 0 a 100 juntando demanda, espaço para canais pequenos, canais novos crescendo, concorrência e RPM estimado. Cada país custa cerca de 102 unidades de cota.</p>
+  <h1 class="h1">Esse nicho vale um canal?<br>Compare línguas lado a lado.</h1>
+  <p class="lead">O Sorge faz uma caçada por língua e dá uma nota de 0 a 100 juntando demanda, espaço para canais pequenos, canais novos crescendo, concorrência e RPM estimado. Cada língua custa cerca de 102 unidades de cota.</p>
   <div class="panel" style="margin-top:24px">
     <div class="form">
       <div class="f c4"><label for="vNiche">Nicho</label><select class="in" id="vNiche"></select></div>
-      <div class="f c5 hide" id="vCustomWrap"><label for="vCustom">Termo (vale para todos os países)</label><input class="in" id="vCustom" autocomplete="off"></div>
+      <div class="f c5 hide" id="vCustomWrap"><label for="vCustom">Termo (vale para todas as línguas)</label><input class="in" id="vCustom" autocomplete="off"></div>
       <div class="f c3"><label for="vDays">Publicados em</label><select class="in" id="vDays"><option value="90">Últimos 3 meses</option><option value="180">Últimos 6 meses</option><option value="365" selected>Último ano</option></select></div>
     </div>
-    <div class="f" style="margin-top:14px"><label>Países</label><div class="chips" id="vCountries"></div></div>
+    <div class="f" style="margin-top:14px"><label>Línguas</label><div class="chips" id="vCountries"></div></div>
     <div class="formfoot">
       <span class="mut grow" id="vCost"></span>
       <button class="btn red" id="vBtn">Analisar <span class="arr">→</span></button>
@@ -395,8 +395,8 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 <section class="view wrap hide" id="v-arquivo">
   <div class="kicker">Arquivo</div>
   <h1 class="h1">A matriz e os alvos<br>que você guardou.</h1>
-  <p class="lead">Tudo fica salvo só neste navegador. A matriz nicho × país mostra onde apostar; os alvos, ordenados pela nota, mostram quais canais modelar primeiro.</p>
-  <h2 class="h2">Matriz nicho × país <span class="count" id="mCount"></span><span style="flex:1"></span><button class="btn sm" id="mCsv">Copiar CSV</button><button class="btn sm" id="mClear">Limpar</button></h2>
+  <p class="lead">Tudo fica salvo só neste navegador. A matriz nicho × língua mostra onde apostar; os alvos, ordenados pela nota, mostram quais canais modelar primeiro.</p>
+  <h2 class="h2">Matriz nicho × língua <span class="count" id="mCount"></span><span style="flex:1"></span><button class="btn sm" id="mCsv">Copiar CSV</button><button class="btn sm" id="mClear">Limpar</button></h2>
   <div id="mOut"></div>
   <h2 class="h2">Alvos <span class="count" id="aCount"></span></h2>
   <div id="aOut"></div>
@@ -423,13 +423,32 @@ const LS = {
 };
 
 /* ================= DADOS DE REFERÊNCIA ================= */
-// RPM base em US$ por país para vídeos longos (estimativa de mercado, não dado do YouTube)
+// O Sorge trabalha por LÍNGUA (um canal dark tem língua, não país).
+// region = mercado principal, usado só para orientar a busca do YouTube.
+// RPM em US$ para vídeos longos = média estimada do público daquela língua (estimativa de mercado, não dado do YouTube).
 const COUNTRIES = [
-  ['US','EUA','🇺🇸','en',[3,7]], ['GB','Reino Unido','🇬🇧','en',[2.5,6]], ['CA','Canadá','🇨🇦','en',[2.5,6]], ['AU','Austrália','🇦🇺','en',[3,6.5]],
-  ['DE','Alemanha','🇩🇪','de',[2.5,5.5]], ['FR','França','🇫🇷','fr',[1.5,4]], ['IT','Itália','🇮🇹','it',[1,3]], ['ES','Espanha','🇪🇸','es',[1,3]],
-  ['PT','Portugal','🇵🇹','pt',[.8,2.2]], ['BR','Brasil','🇧🇷','pt',[.4,1.6]], ['MX','México','🇲🇽','es',[.4,1.4]], ['AR','Argentina','🇦🇷','es',[.2,.8]],
-].map(([code,name,flag,lang,rpm])=>({code,name,flag,lang,rpm}));
+  ['en','Inglês','🇺🇸','US',[2.5,6.5]], ['pt','Português','🇧🇷','BR',[.5,1.6]], ['es','Espanhol','🇪🇸','MX',[.5,2]],
+  ['de','Alemão','🇩🇪','DE',[2.5,5.5]], ['fr','Francês','🇫🇷','FR',[1.5,4]], ['it','Italiano','🇮🇹','IT',[1,3]],
+].map(([code,name,flag,region,rpm])=>({code,name,flag,lang:code,region,rpm}));
 const C = Object.fromEntries(COUNTRIES.map(c=>[c.code,c]));
+// nome do país de um canal (dossiê)
+const REGION = {US:'🇺🇸 EUA',GB:'🇬🇧 Reino Unido',CA:'🇨🇦 Canadá',AU:'🇦🇺 Austrália',IE:'🇮🇪 Irlanda',NZ:'🇳🇿 Nova Zelândia',IN:'🇮🇳 Índia',DE:'🇩🇪 Alemanha',AT:'🇦🇹 Áustria',CH:'🇨🇭 Suíça',FR:'🇫🇷 França',BE:'🇧🇪 Bélgica',IT:'🇮🇹 Itália',ES:'🇪🇸 Espanha',PT:'🇵🇹 Portugal',BR:'🇧🇷 Brasil',MX:'🇲🇽 México',AR:'🇦🇷 Argentina',CO:'🇨🇴 Colômbia',CL:'🇨🇱 Chile',PE:'🇵🇪 Peru',PH:'🇵🇭 Filipinas'};
+// versão antiga usava países: converte o que já estava salvo para a língua correspondente
+(function migrate(){
+  if(LS.get('v',1) >= 2) return;
+  const OLD = {US:'en',GB:'en',CA:'en',AU:'en',DE:'de',FR:'fr',IT:'it',ES:'es',MX:'es',AR:'es',PT:'pt',BR:'pt'};
+  const m = x => OLD[x] || (C[x] ? x : 'en');
+  const uniq = a => [...new Set(a.map(m))];
+  const rc = LS.get('rCountries', null); if(rc) LS.set('rCountries', uniq(rc));
+  const vc = LS.get('vCountries', null); if(vc) LS.set('vCountries', uniq(vc));
+  const hf = LS.get('huntForm', null); if(hf){ hf.country = m(hf.country); LS.set('huntForm', hf); }
+  const out = []; LS.get('matriz', []).sort((a,b)=>a.at-b.at).forEach(r=>{ r.code=m(r.code); const i=out.findIndex(x=>x.niche===r.niche && x.code===r.code); i>=0 ? out[i]=r : out.push(r); });
+  LS.set('matriz', out);
+  const rd = LS.get('radar', null);
+  if(rd){ rd.codes = uniq(rd.codes||[]); (rd.topCh||[]).forEach(v=>v.code=m(v.code)); (rd.topVid||[]).forEach(v=>v.code=m(v.code));
+    const rows=[]; (rd.rows||[]).forEach(r=>{ r.code=m(r.code); if(!rows.some(x=>x.niche===r.niche && x.code===r.code)) rows.push(r); }); rd.rows=rows; LS.set('radar', rd); }
+  LS.set('v', 2);
+})();
 // fator de RPM do nicho em relação à média + termo de busca por língua
 const NICHES = [
   {id:'terror', name:'Terror / creepypasta', f:.9, q:{pt:'histórias de terror',en:'scary stories',fr:"histoires d'horreur",it:'storie horror',es:'historias de terror',de:'Horrorgeschichten'}},
@@ -547,7 +566,7 @@ async function hunt({q, country, days, dur}){
   const key = ['h',q,country,days,dur].join('|');
   const hit = cacheGet(key); if(hit) return {...hit, cached:true};
   const cc = C[country];
-  const p = {part:'snippet', type:'video', q, maxResults:50, order:'viewCount', regionCode:country, relevanceLanguage:cc.lang};
+  const p = {part:'snippet', type:'video', q, maxResults:50, order:'viewCount', regionCode:cc.region, relevanceLanguage:cc.lang};
   if(+days) p.publishedAfter = new Date(Date.now()-days*864e5).toISOString().replace(/\.\d+Z$/,'Z');
   if(dur!=='any') p.videoDuration = dur;
   const s = await api('search', p, 100);
@@ -586,8 +605,8 @@ function huntStats(videos){
 const nicheOpts = NICHES.map(n=>`<option value="${n.id}">${esc(n.name)}</option>`).join('');
 $('#hNiche').innerHTML = nicheOpts; $('#vNiche').innerHTML = nicheOpts;
 $('#hCountry').innerHTML = COUNTRIES.map(c=>`<option value="${c.code}">${c.flag} ${esc(c.name)}</option>`).join('');
-const hs = LS.get('huntForm', {niche:'terror', country:'US', days:'180', dur:'any'});
-$('#hNiche').value = N[hs.niche]?hs.niche:'terror'; $('#hCountry').value = C[hs.country]?hs.country:'US'; $('#hDays').value = hs.days||'180';
+const hs = LS.get('huntForm', {niche:'terror', country:'en', days:'180', dur:'any'});
+$('#hNiche').value = N[hs.niche]?hs.niche:'terror'; $('#hCountry').value = C[hs.country]?hs.country:'en'; $('#hDays').value = hs.days||'180';
 let hDur = hs.dur||'any'; $$('#hDur button').forEach(b=>b.classList.toggle('on', b.dataset.d===hDur));
 let qTouched = false;
 function presetQ(){ const n=N[$('#hNiche').value]; return n.q[C[$('#hCountry').value].lang] || ''; }
@@ -611,7 +630,7 @@ $('#huntBtn').onclick = async () => {
   const btn=$('#huntBtn'); btn.disabled=true; busy(true);
   try{
     if(!cacheGet(['h',q,params.country,params.days,params.dur].join('|'))) await ensureAuth();
-    $('#huntOut').innerHTML = loading('Caçando em '+C[params.country].name+'…');
+    $('#huntOut').innerHTML = loading('Caçando em '+C[params.country].name.toLowerCase()+'…');
     lastHunt = await hunt(params);
     
     renderHunt();
@@ -658,14 +677,14 @@ document.addEventListener('click', e=>{
 
 /* ================= RADAR GERAL ================= */
 const RADAR_NICHES = NICHES.filter(n=>n.id!=='custom');
-let rSel = new Set(LS.get('rCountries',['US']));
+let rSel = new Set(LS.get('rCountries',['en']));
 let rDays = LS.get('rDays','90');
 $('#rCountries').innerHTML = COUNTRIES.map(c=>`<span class="chip${rSel.has(c.code)?' on':''}" data-c="${c.code}" role="checkbox" aria-checked="${rSel.has(c.code)}" tabindex="0">${c.flag} ${esc(c.name)}</span>`).join('');
 const rKey = (code, n) => ['h', n.q[C[code].lang], code, rDays, 'any'].join('|');
 function rCost(){
   const jobs = [...rSel].flatMap(c=>RADAR_NICHES.map(n=>rKey(c,n)));
   const todo = jobs.filter(k=>!cacheGet(k)).length;
-  $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'países':'país'} · ≈ ${fmtInt(todo*102)} unidades de cota${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos um país';
+  $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'línguas':'língua'} · ≈ ${fmtInt(todo*102)} unidades de cota${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos uma língua';
 }
 $$('#rCountries .chip').forEach(ch=>{ const tog=()=>{ const c=ch.dataset.c; rSel.has(c)?rSel.delete(c):rSel.add(c); ch.classList.toggle('on'); ch.setAttribute('aria-checked',rSel.has(c)); LS.set('rCountries',[...rSel]); rCost(); };
   ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
@@ -683,7 +702,7 @@ function findScore(v){
 }
 $('#rBtn').onclick = async () => {
   const codes = COUNTRIES.map(c=>c.code).filter(c=>rSel.has(c));
-  if(!codes.length){ toast('Escolha pelo menos um país'); return; }
+  if(!codes.length){ toast('Escolha pelo menos uma língua'); return; }
   const jobs = codes.flatMap(code=>RADAR_NICHES.map(n=>({code, n})));
   const need = jobs.filter(j=>!cacheGet(rKey(j.code,j.n))).length*102;
   if(need > 10000-quotaUsed() && !confirm(`A varredura usa cerca de ${fmtInt(need)} unidades e a cota de hoje pode não bastar. O Sorge mostra o que conseguir buscar. Continuar?`)) return;
@@ -715,7 +734,7 @@ $('#rBtn').onclick = async () => {
 };
 function renderRadar(){
   const r = LS.get('radar', null);
-  if(!r){ $('#rOut').innerHTML = `<div class="empty" style="margin-top:26px"><b>Nenhuma varredura ainda.</b><br>Escolha os países e clique em “Varrer todos os nichos”. Com só os EUA, gasta cerca de ${fmtInt(RADAR_NICHES.length*102)} unidades (de 10.000 por dia), e o resultado fica guardado.</div>`; return; }
+  if(!r){ $('#rOut').innerHTML = `<div class="empty" style="margin-top:26px"><b>Nenhuma varredura ainda.</b><br>Escolha as línguas e clique em “Varrer todos os nichos”. Só com o inglês, gasta cerca de ${fmtInt(RADAR_NICHES.length*102)} unidades (de 10.000 por dia), e o resultado fica guardado.</div>`; return; }
   const rows = [...r.rows].sort((a,b)=>b.score-a.score);
   const trow = (v,i) => `<div class="tr">
     <div class="rk">${i+1}</div>
@@ -731,7 +750,7 @@ function renderRadar(){
     <div class="toplist">${r.topCh.map(trow).join('')}</div>
     <p class="legend" style="margin-top:12px"><span><b>Força</b> (0 a 100): quanto o melhor vídeo passou do tamanho do canal 45% · canal novo 25% · canal pequeno 15% · tamanho do vídeo 15%. No dossiê, verifique se o canal já foi modelado.</span></p>
     <h2 class="h2">Nichos mais quentes <span class="count">nota de viabilidade · clique para caçar</span><span style="flex:1"></span><button class="btn outline-red sm" id="rSave">Salvar na matriz</button></h2>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>Nicho</th><th>País</th><th>Nota</th><th>Veredito</th><th>Demanda</th><th>Pequenos explodindo</th><th>Canais novos</th><th>RPM est.</th></tr></thead><tbody>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Nicho</th><th>Língua</th><th>Nota</th><th>Veredito</th><th>Demanda</th><th>Pequenos explodindo</th><th>Canais novos</th><th>RPM est.</th></tr></thead><tbody>
       ${rows.map(x=>{ const [c,t]=verdict(x.score); return `<tr class="click" data-n="${x.niche}" data-c="${x.code}"><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${C[x.code].flag} ${esc(C[x.code].name)}</td><td>${scoreBar(x.score)}</td><td><span class="tag ${c}">${t}</span></td>
         <td class="num">${fmt(x.med)}</td><td class="num">${x.small} <span class="mut">/ ${x.n}</span></td><td class="num">${x.fresh} <span class="mut">/ ${x.chans}</span></td><td class="num">${usd(x.rpm[0])}–${x.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td></tr>`; }).join('')}
     </tbody></table></div>
@@ -848,7 +867,7 @@ function renderDossier(){
     <div class="dhead">
       <img class="avatar" src="${esc(d.avatar)}" alt="" referrerpolicy="no-referrer">
       <div><div class="dname">${esc(d.title)}</div>
-        <div class="dsub"><a href="https://www.youtube.com/${d.handle?esc(d.handle):'channel/'+esc(d.id)}" target="_blank" rel="noopener">${esc(d.handle||d.id)} ↗</a>${d.country?`<span>${C[d.country]?C[d.country].flag+' '+esc(C[d.country].name):esc(d.country)}</span>`:''}${d.created?`<span>desde ${new Date(d.created).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})}</span>`:''}${d.topics.length?`<span>${esc(d.topics.slice(0,3).join(' · '))}</span>`:''}</div></div>
+        <div class="dsub"><a href="https://www.youtube.com/${d.handle?esc(d.handle):'channel/'+esc(d.id)}" target="_blank" rel="noopener">${esc(d.handle||d.id)} ↗</a>${d.country?`<span>${esc(REGION[d.country]||d.country)}</span>`:''}${d.created?`<span>desde ${new Date(d.created).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})}</span>`:''}${d.topics.length?`<span>${esc(d.topics.slice(0,3).join(' · '))}</span>`:''}</div></div>
       <div class="stamp">CONFIDENCIAL<small>FICHA Nº ${fichaNo(d.id)}</small></div>
     </div>
     <div class="dbody">
@@ -1062,10 +1081,10 @@ function bindModelResult(d, s){
 }
 
 /* ================= VIABILIDADE ================= */
-let vSel = new Set(LS.get('vCountries',['US','FR','IT','ES','BR']));
+let vSel = new Set(LS.get('vCountries',['en','pt','es','de','fr','it']));
 $('#vCountries').innerHTML = COUNTRIES.map(c=>`<span class="chip${vSel.has(c.code)?' on':''}" data-c="${c.code}" role="checkbox" aria-checked="${vSel.has(c.code)}" tabindex="0">${c.flag} ${esc(c.name)}</span>`).join('');
 function vCost(){ const n=vSel.size, cached=[...vSel].filter(c=>cacheGet(vKey(c))).length, u=(n-cached)*102;
-  $('#vCost').textContent = n ? `${n} ${n>1?'países':'país'} · ≈ ${fmtInt(u)} unidades de cota${cached?` (${cached} já no cache)`:''}` : 'Escolha pelo menos um país'; }
+  $('#vCost').textContent = n ? `${n} ${n>1?'línguas':'língua'} · ≈ ${fmtInt(u)} unidades de cota${cached?` (${cached} já no cache)`:''}` : 'Escolha pelo menos uma língua'; }
 $$('#vCountries .chip').forEach(ch=>{ const tog=()=>{ const c=ch.dataset.c; vSel.has(c)?vSel.delete(c):vSel.add(c); ch.classList.toggle('on'); ch.setAttribute('aria-checked',vSel.has(c)); LS.set('vCountries',[...vSel]); vCost(); };
   ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
 $('#vNiche').value = LS.get('vNiche','terror');
@@ -1093,7 +1112,7 @@ $('#vBtn').onclick = async () => {
   const niche = N[$('#vNiche').value];
   if(niche.id==='custom' && !$('#vCustom').value.trim()){ toast('Escreva o termo do nicho'); $('#vCustom').focus(); return; }
   const codes = COUNTRIES.map(c=>c.code).filter(c=>vSel.has(c));
-  if(!codes.length){ toast('Escolha pelo menos um país'); return; }
+  if(!codes.length){ toast('Escolha pelo menos uma língua'); return; }
   const need = codes.filter(c=>!cacheGet(vKey(c))).length*102;
   if(need > 10000-quotaUsed() && !confirm(`Essa análise usa cerca de ${need} unidades e a cota de hoje pode não bastar. Continuar mesmo assim?`)) return;
   const btn=$('#vBtn'); btn.disabled=true; busy(true);
@@ -1113,19 +1132,17 @@ $('#vBtn').onclick = async () => {
   finally{ btn.disabled=false; busy(false); vCost(); }
 };
 function insights(v){
-  const out=[], rs=[...v.rows].sort((a,b)=>b.score-a.score), br=v.rows.find(r=>r.code==='BR'), pt=v.rows.find(r=>r.code==='PT');
+  const out=[], rs=[...v.rows].sort((a,b)=>b.score-a.score), home=v.rows.find(r=>r.code==='pt');
   const best=rs[0];
   out.push(`Melhor nota: <b>${C[best.code].flag} ${esc(C[best.code].name)}</b> com ${best.score} (${verdict(best.score)[1].toLowerCase()}).`);
-  const home = br || pt;
   if(home){
-    const abroad = rs.filter(r=>C[r.code].lang!=='pt');
-    const topAbroad = abroad[0];
+    const topAbroad = rs.find(r=>r.code!=='pt');
     if(topAbroad && topAbroad.st.small>=5 && home.st.small<topAbroad.st.small/2)
-      out.push(`<b>Lacuna em português:</b> em ${C[topAbroad.code].flag} ${esc(C[topAbroad.code].name)} há ${topAbroad.st.small} vídeos de canais pequenos explodindo, contra ${home.st.small} em ${C[home.code].name}. Formato provado lá fora e pouco explorado aqui.`);
+      out.push(`<b>Lacuna em português:</b> em ${esc(C[topAbroad.code].name.toLowerCase())} há ${topAbroad.st.small} vídeos de canais pequenos explodindo, contra ${home.st.small} em português. Formato provado lá fora e pouco explorado aqui.`);
     else if(home.st.small>=8) out.push(`<b>Em português já tem canal pequeno explodindo</b> (${home.st.small} vídeos). O nicho está vivo aqui; a diferença vai estar no formato e na qualidade.`);
-    if(home.st.bigShare>=.5) out.push(`Em ${esc(C[home.code].name)}, ${Math.round(home.st.bigShare*100)}% dos vídeos do topo são de canais com 1 milhão+ de inscritos. Concorrência pesada.`);
-  } else out.push('Inclua o Brasil na análise para ver a lacuna entre lá fora e o português.');
-  out.push('Clique numa linha para ver os vídeos daquele país na Caçada.');
+    if(home.st.bigShare>=.5) out.push(`Em português, ${Math.round(home.st.bigShare*100)}% dos vídeos do topo são de canais com 1 milhão+ de inscritos. Concorrência pesada.`);
+  } else out.push('Inclua o português na análise para ver a lacuna entre lá fora e o nosso mercado.');
+  out.push('Clique numa linha para ver os vídeos daquela língua na Caçada.');
   return out;
 }
 function renderV(){
@@ -1134,7 +1151,7 @@ function renderV(){
   $('#vOut').innerHTML = `
     <h2 class="h2">${esc(v.nicheName)} <span class="count">${v.days==='365'?'último ano':v.days==='180'?'últimos 6 meses':'últimos 3 meses'} · vídeos sem Shorts</span><span style="flex:1"></span><button class="btn outline-red sm" id="vSave">Salvar na matriz</button></h2>
     <div class="tblwrap"><table class="tbl">
-      <thead><tr><th>País</th><th>Nota</th><th>Veredito</th><th title="Mediana de views dos 50 vídeos mais vistos do período">Demanda</th><th title="Vídeos de canais com menos de 100 mil inscritos e 3x ou mais">Pequenos explodindo</th><th title="Canais criados nos últimos 18 meses entre os do topo">Canais novos</th><th title="Vídeos do topo vindos de canais com 1 milhão+">Gigantes</th><th title="Estimativa por país × fator do nicho, vídeos longos">RPM est.</th><th>Termo</th></tr></thead>
+      <thead><tr><th>Língua</th><th>Nota</th><th>Veredito</th><th title="Mediana de views dos 50 vídeos mais vistos do período">Demanda</th><th title="Vídeos de canais com menos de 100 mil inscritos e 3x ou mais">Pequenos explodindo</th><th title="Canais criados nos últimos 18 meses entre os do topo">Canais novos</th><th title="Vídeos do topo vindos de canais com 1 milhão+">Gigantes</th><th title="Estimativa média do público da língua × fator do nicho, vídeos longos">RPM est.</th><th>Termo</th></tr></thead>
       <tbody>${rs.map(r=>{ const [c,t]=verdict(r.score); return `<tr class="click" data-code="${r.code}">
         <td>${C[r.code].flag} ${esc(C[r.code].name)}</td><td>${scoreBar(r.score)}</td><td><span class="tag ${c}">${t}</span></td>
         <td class="num">${fmt(r.st.med)}</td><td class="num">${r.st.small} <span class="mut">/ ${r.st.n}</span></td><td class="num">${r.st.fresh} <span class="mut">/ ${r.st.chans}</span></td>
@@ -1167,7 +1184,7 @@ function renderArquivo(){
   const val = (r,k) => k==='country'?C[r.code].name : k==='rpm'?(r.rpm[0]+r.rpm[1]) : r[k];
   const rows = [...m].sort((a,b)=>{ const x=val(a,mSort.k), y=val(b,mSort.k); return (x>y?1:x<y?-1:0)*mSort.d; });
   const th = (k,t) => `<th class="sortable" data-k="${k}">${t}${mSort.k===k?(mSort.d>0?' ↑':' ↓'):''}</th>`;
-  $('#mOut').innerHTML = rows.length ? `<div class="tblwrap"><table class="tbl"><thead><tr>${th('niche','Nicho')}${th('country','País')}${th('score','Nota')}<th>Veredito</th>${th('med','Demanda')}${th('small','Pequenos expl.')}${th('fresh','Canais novos')}${th('rpm','RPM est.')}<th>Data</th><th></th></tr></thead><tbody>
+  $('#mOut').innerHTML = rows.length ? `<div class="tblwrap"><table class="tbl"><thead><tr>${th('niche','Nicho')}${th('country','Língua')}${th('score','Nota')}<th>Veredito</th>${th('med','Demanda')}${th('small','Pequenos expl.')}${th('fresh','Canais novos')}${th('rpm','RPM est.')}<th>Data</th><th></th></tr></thead><tbody>
     ${rows.map(r=>{ const [c,t]=verdict(r.score); return `<tr><td><b style="font-weight:600">${esc(r.niche)}</b></td><td>${C[r.code].flag} ${esc(C[r.code].name)}</td><td>${scoreBar(r.score)}</td><td><span class="tag ${c}">${t}</span></td>
       <td class="num">${fmt(r.med)}</td><td class="num">${r.small} <span class="mut">/ ${r.n}</span></td><td class="num">${r.fresh} <span class="mut">/ ${r.chans}</span></td><td class="num">${usd(r.rpm[0])}–${r.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td>
       <td class="mut">${new Date(r.at).toLocaleDateString('pt-BR')}</td><td><button class="btn sm" data-del="${esc(r.niche)}|${r.code}" title="Remover linha">✕</button></td></tr>`; }).join('')}</tbody></table></div>`
@@ -1187,7 +1204,7 @@ async function copy(t){ try{ await navigator.clipboard.writeText(t); return true
 $('#mCsv').onclick = async () => {
   const m=LS.get('matriz',[]); if(!m.length){ toast('A matriz está vazia'); return; }
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const csv=[['nicho','pais','nota','veredito','mediana_views','pequenos_explodindo','videos','canais_novos','canais','gigantes_%','rpm_min_usd','rpm_max_usd','termo','periodo_dias','data'].join(','),
+  const csv=[['nicho','lingua','nota','veredito','mediana_views','pequenos_explodindo','videos','canais_novos','canais','gigantes_%','rpm_min_usd','rpm_max_usd','termo','periodo_dias','data'].join(','),
     ...m.map(r=>[r.niche,C[r.code].name,r.score,verdict(r.score)[1],Math.round(r.med||0),r.small,r.n,r.fresh,r.chans,Math.round(r.big*100),r.rpm[0].toFixed(2),r.rpm[1].toFixed(2),r.q,r.days,new Date(r.at).toISOString().slice(0,10)].map(q).join(','))].join('\n');
   toast(await copy(csv) ? 'CSV copiado: cole no Google Sheets' : 'Não consegui copiar');
 };
