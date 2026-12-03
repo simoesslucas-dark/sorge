@@ -55,6 +55,7 @@ nav.tabs a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;hei
 .btn.red:hover{box-shadow:0 0 34px rgba(255,42,61,.65),0 0 2px rgba(255,42,61,.9)}
 .btn.outline-red{border-color:rgba(255,42,61,.6);color:var(--ink)}
 .btn.outline-red:hover{border-color:var(--red);box-shadow:0 0 18px rgba(255,42,61,.3)}
+.lg{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1;padding:3px 5px;border-radius:4px;border:1px solid var(--line2,rgba(255,255,255,.22));color:var(--ink);vertical-align:1px}
 .btn.sm{padding:6px 12px;font-size:13px}
 .btn.big{padding:14px 30px;font-size:17px}
 .btn:disabled{opacity:.5;cursor:default;transform:none}
@@ -435,7 +436,7 @@ const LS = {
 const COUNTRIES = [
   ['en','Inglês','🇺🇸','US',[2.5,6.5]], ['pt','Português','🇧🇷','BR',[.5,1.6]], ['es','Espanhol','🇪🇸','MX',[.5,2]],
   ['de','Alemão','🇩🇪','DE',[2.5,5.5]], ['fr','Francês','🇫🇷','FR',[1.5,4]], ['it','Italiano','🇮🇹','IT',[1,3]],
-].map(([code,name,flag,region,rpm])=>({code,name,flag,lang:code,region,rpm}));
+].map(([code,name,emoji,region,rpm])=>({code,name,emoji,flag:`<span class="lg">${code.toUpperCase()}</span>`,lang:code,region,rpm}));
 const C = Object.fromEntries(COUNTRIES.map(c=>[c.code,c]));
 // nome do país de um canal (dossiê)
 const REGION = {US:'🇺🇸 EUA',GB:'🇬🇧 Reino Unido',CA:'🇨🇦 Canadá',AU:'🇦🇺 Austrália',IE:'🇮🇪 Irlanda',NZ:'🇳🇿 Nova Zelândia',IN:'🇮🇳 Índia',DE:'🇩🇪 Alemanha',AT:'🇦🇹 Áustria',CH:'🇨🇭 Suíça',FR:'🇫🇷 França',BE:'🇧🇪 Bélgica',IT:'🇮🇹 Itália',ES:'🇪🇸 Espanha',PT:'🇵🇹 Portugal',BR:'🇧🇷 Brasil',MX:'🇲🇽 México',AR:'🇦🇷 Argentina',CO:'🇨🇴 Colômbia',CL:'🇨🇱 Chile',PE:'🇵🇪 Peru',PH:'🇵🇭 Filipinas'};
@@ -568,10 +569,19 @@ function cachePut(k,v){
 }
 
 /* ================= CAÇADA (núcleo) ================= */
+// descarta o que não serve para canal dark: outra língua, outro alfabeto, música e comédia
+const BAD_CAT = new Set(['10','23']); // 10 = Música, 23 = Comédia
+const NON_LATIN = /[\u0370-\u03FF\u0400-\u04FF\u0590-\u06FF\u0900-\u0DFF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
+function fits(v, lang){
+  if(v.cat && BAD_CAT.has(v.cat)) return false;
+  if(NON_LATIN.test(v.title)) return false;
+  if(v.alang && v.alang!=='zx' && v.alang!==lang) return false;
+  return titleLang(v.title, lang)===lang;
+}
 async function hunt({q, country, days, dur}){
   const key = ['h',q,country,days,dur].join('|');
-  const hit = cacheGet(key); if(hit) return {...hit, cached:true};
   const cc = C[country];
+  const hit = cacheGet(key); if(hit) return {...hit, videos:hit.videos.filter(x=>fits(x,cc.lang)), cached:true};
   const p = {part:'snippet', type:'video', q, maxResults:50, order:'viewCount', regionCode:cc.region, relevanceLanguage:cc.lang};
   if(+days) p.publishedAfter = new Date(Date.now()-days*864e5).toISOString().replace(/\.\d+Z$/,'Z');
   if(dur!=='any') p.videoDuration = dur;
@@ -590,9 +600,9 @@ async function hunt({q, country, days, dur}){
     return { id:x.id, title:x.snippet.title, thumb:(t.medium||t.high||t.default||{}).url||'', published:x.snippet.publishedAt,
       channelId:x.snippet.channelId, channelTitle:x.snippet.channelTitle, views, likes:+st.likeCount||0, comments:+st.commentCount||0, sec,
       subs, chCreated:c?.snippet?.publishedAt||null, chVideos:+cs.videoCount||0, chViews:+cs.viewCount||0, chAvatar:(c?.snippet?.thumbnails?.default||{}).url||'',
-      mult: subs ? views/subs : null };
+      mult: subs ? views/subs : null, cat:x.snippet.categoryId||'', alang:(x.snippet.defaultAudioLanguage||'').slice(0,2).toLowerCase() };
   }).filter(x=> dur!=='any' || x.sec>180); // fora os Shorts (até 3 min)
-  const out = {videos, at:Date.now(), q, country, days, dur};
+  const out = {videos:videos.filter(x=>fits(x,cc.lang)), at:Date.now(), q, country, days, dur};
   cachePut(key, out);
   return out;
 }
@@ -610,7 +620,7 @@ function huntStats(videos){
 /* ---------- formulário ---------- */
 const nicheOpts = NICHES.map(n=>`<option value="${n.id}">${esc(n.name)}</option>`).join('');
 $('#hNiche').innerHTML = nicheOpts; $('#vNiche').innerHTML = nicheOpts;
-$('#hCountry').innerHTML = COUNTRIES.map(c=>`<option value="${c.code}">${c.flag} ${esc(c.name)}</option>`).join('');
+$('#hCountry').innerHTML = COUNTRIES.map(c=>`<option value="${c.code}">${esc(c.name)}</option>`).join('');
 const hs = LS.get('huntForm', {niche:'terror', country:'en', days:'180', dur:'any'});
 $('#hNiche').value = N[hs.niche]?hs.niche:'terror'; $('#hCountry').value = C[hs.country]?hs.country:'en'; $('#hDays').value = hs.days||'180';
 let hDur = hs.dur||'any'; $$('#hDur button').forEach(b=>b.classList.toggle('on', b.dataset.d===hDur));
@@ -786,7 +796,7 @@ $('#rBtn').onclick = async () => {
   try{
     if(need) await ensureAuth();
     for(const [i,{code,n}] of jobs.entries()){
-      $('#rOut').innerHTML = loading(`Varrendo ${n.name.toLowerCase()} · ${C[code].flag} ${C[code].name} (${i+1} de ${jobs.length})…`) + `<div class="progress"><i style="width:${i/jobs.length*100}%"></i></div>`;
+      $('#rOut').innerHTML = loading(`Varrendo ${n.name.toLowerCase()} · ${C[code].name.toLowerCase()} (${i+1} de ${jobs.length})…`) + `<div class="progress"><i style="width:${i/jobs.length*100}%"></i></div>`;
       let h;
       try{ h = await hunt({q:n.q[C[code].lang], country:code, days:rDays, dur:'any'}); }
       catch(e){ fail = e; break; }
@@ -1232,7 +1242,7 @@ $('#vBtn').onclick = async () => {
     if(need) await ensureAuth();
     const days=$('#vDays').value, rows=[];
     for(const [i,code] of codes.entries()){
-      $('#vOut').innerHTML = loading(`Analisando ${C[code].flag} ${C[code].name} (${i+1} de ${codes.length})…`) + `<div class="progress"><i style="width:${i/codes.length*100}%"></i></div>`;
+      $('#vOut').innerHTML = loading(`Analisando ${C[code].name.toLowerCase()} (${i+1} de ${codes.length})…`) + `<div class="progress"><i style="width:${i/codes.length*100}%"></i></div>`;
       const q = vQuery(code);
       const h = await hunt({q, country:code, days, dur:'any'});
       const st = huntStats(h.videos), rpm = rpmFor(code, niche.f);
