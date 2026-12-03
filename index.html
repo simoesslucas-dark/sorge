@@ -1168,6 +1168,8 @@ function titleLang(t, searched){ const sc = langScores(t), [k,n] = sc[0], mine =
 // · números, nomes próprios e palavras raras pesam mais (são o que a cópia costuma manter)
 const NUMW = Object.fromEntries(`one eins 1|two dois duas deux zwei due 2|three tres trois drei tre 3|four quatro cuatro quatre vier quattro 4|five cinco cinq funf cinque 5|six seis sechs 6|seven sete siete sept sieben sette 7|eight oito ocho huit acht otto 8|nine nove nueve neuf neun 9|ten dez diez dix zehn dieci 10|hundred cem cien cent hundert cento 100|thousand mil mille tausend 1000|eleven onze once elf 11|twelve doze doce douze zwolf dodici 12|thirteen treze trece treize 13|fourteen catorze quatorze catorce 14|fifteen quinze quince 15|sixteen dezesseis dieciseis seize 16|seventeen dezessete diecisiete 17|eighteen dezoito dieciocho 18|nineteen dezenove diecinueve 19|twenty vinte veinte vingt zwanzig venti 20`
   .split('|').flatMap(g=>{ const w=g.split(' '), n=w.pop(); return w.map(x=>[x,n]); }));
+// palavras genéricas de título: valem pouco e não bastam para dizer que é cópia
+const GENERIC = new Set('story stories full complete part parts episode video historia histori histo histoire geschichte storia relato relatos complet completa completo vollstandig real true reais verdad vraie animation animated animada animado'.split(' ').map(w=>w.length>=6?w.slice(0,5):w));
 function simToks(t){
   const ws = String(t).match(/[\p{L}\p{N}']+/gu) || [];
   const caps = ws.filter(w=>/^\p{Lu}/u.test(w)).length, titleCase = caps >= ws.length*.6;
@@ -1181,7 +1183,7 @@ function simToks(t){
       if(n.length<=2 || STOPN.has(n)) return;
       k = n.length>=6 ? n.slice(0,5) : n.length>=4 ? n.replace(/s$/,'') : n;
       const proper = !titleCase && i>0 && /^\p{Lu}/u.test(w) && w!==w.toUpperCase();
-      wt = proper ? 1.8 : n.length>=8 ? 1.3 : 1;
+      wt = GENERIC.has(k) ? .35 : proper ? 1.8 : n.length>=8 ? 1.3 : 1;
     }
     if(!out[k] || out[k].wt<wt) out[k] = {k, full:n, wt};
   });
@@ -1192,8 +1194,14 @@ function dice(a, b){ const A=grams(a), B=grams(b); let n=0; A.forEach(x=>{ if(B.
 function simTitle(a, b){
   const A = simToks(a), B = simToks(b); if(!A.length || !B.length) return 0;
   const hit = (x, Y) => Y.some(y => y.k===x.k || (x.full.length>=5 && y.full.length>=5 && !/^\d/.test(x.k) && !/^\d/.test(y.k) && dice(x.full, y.full)>=.72));
-  const side = (X, Y) => X.filter(x=>hit(x,Y)).reduce((m,x)=>m+x.wt,0) / X.reduce((m,x)=>m+x.wt,0);
-  return Math.min(1, Math.max(side(A,B), side(B,A)));
+  const wsum = X => X.reduce((m,x)=>m+x.wt,0);
+  const mA = A.filter(x=>hit(x,B)), mB = B.filter(y=>hit(y,A));
+  const sa = wsum(mA)/wsum(A), sb = wsum(mB)/wsum(B);
+  let sc = .6*Math.min(sa,sb) + .4*Math.max(sa,sb);           // os dois títulos precisam se parecer, não só o menor caber no maior
+  const real = X => X.filter(x=>!GENERIC.has(x.k)).length;
+  const nReal = Math.max(real(mA), real(mB)), nAll = Math.max(mA.length, mB.length);
+  if(nReal===0 || (nReal<2 && nAll<3)) sc = Math.min(sc, .25); // uma palavra só em comum não é cópia
+  return Math.min(1, sc);
 }
 const cleanTitle = t => String(t).replace(/#[\p{L}\d_]+/gu,'').replace(/[\p{Extended_Pictographic}|]/gu,' ').replace(/\s+/g,' ').trim();
 
@@ -1315,7 +1323,8 @@ async function checkModel(d, plan, onStep){
     for(const x of vids){
       const t = x.snippet.title, pub = Date.parse(x.snippet.publishedAt), sec = isoDur(x.contentDetails?.duration);
       let best = 0, bi = -1;
-      refTitles.forEach((rt,j)=>{ const o = Math.max(simTitle(t, rt), simTitle(t, orig[j]?.title||'')*.9); if(o>best){ best=o; bi=j; } });
+      const tMain = searchTitle(t);   // compara também só a parte principal do título (sem o que vem depois de | e sem parênteses)
+      refTitles.forEach((rt,j)=>{ const o = Math.max(simTitle(t, rt), simTitle(tMain, rt), simTitle(t, orig[j]?.title||'')*.9, simTitle(tMain, searchTitle(orig[j]?.title||''))*.9); if(o>best){ best=o; bi=j; } });
       if(best < .28) continue;   // parecido fraco só conta se o canal tiver outros vídeos parecidos
       const ref = orig[Math.min(bi, orig.length-1)];
       const before = !!ref && pub < Date.parse(ref.published);             // saiu ANTES do vídeo do canal analisado
@@ -1341,7 +1350,7 @@ async function checkModel(d, plan, onStep){
     const nPre = Object.keys(c.pre).length;
     if(strong(c.pre))                       // tinha vídeos iguais ANTES: o canal analisado pode ser a modelagem
       precursors.push(pack(c, {best:Math.max(...Object.values(c.pre)), video:c.preVideo||c.video, refs:nPre}));
-    else if(strong(c.sims) && !older(c)) likely.push(pack(c, {likely:true}));
+    else if(strong(c.sims) && (!older(c) || c.best>=.8)) likely.push(pack(c, {likely:true}));  // canal antigo com vídeo quase idêntico também é cópia
     else if(c.best>=.34 && (older(c) || nPre)) topic.push(pack(c, {}));      // canal antigo no mesmo assunto: assunto em alta, não cópia
     else if(c.best>=.34) maybe.push(pack(c, {}));
   });
