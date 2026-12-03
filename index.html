@@ -249,6 +249,10 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 .clone .s{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clone .pc{font-family:var(--mono);font-size:12px;text-align:right;white-space:nowrap}
 .clone.maybe{opacity:.75}
+.clone.pre{border-color:rgba(232,179,106,.45)}
+.clone.topic{opacity:.6}
+.prewarn{border:1px solid rgba(232,179,106,.55);background:rgba(232,179,106,.08);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.prewarn b{color:var(--amber)}
 @media(max-width:820px){.verdict{grid-template-columns:1fr}.md .row{grid-template-columns:1fr}.clone{grid-template-columns:40px minmax(0,1fr)}.clone .pc{grid-column:2;text-align:left}}
 
 /* ---------- viabilidade / tabelas ---------- */
@@ -1133,7 +1137,7 @@ function renderVerdict(d, s){
   box.innerHTML = `
     <div class="stat main"><div class="k">Nota do alvo</div><div class="v">${fin==null?'—':fin}<span class="mut" style="font-size:15px;font-weight:500"> / 100</span></div><div class="s">${fin==null?'verifique as modelagens para fechar a nota':fin>=65?'Ótimo para modelar do zero':fin>=45?'Vale considerar':'Melhor procurar outro'}</div></div>
     <div class="stat"><div class="k">Desempenho</div><div class="v">${de}</div><div class="s">alcance, vídeos que explodem e idade</div></div>
-    <div class="stat"><div class="k">Ineditismo</div><div class="v" style="${ic==='good'?'color:var(--ok)':ic==='warn'?'color:var(--amber)':ic==='bad'?'color:var(--red2)':''}">${md?md.inedit:'—'}</div><div class="s">${md?`${il} · ${md.likely.length} ${md.likely.length===1?'cópia provável':'cópias prováveis'}`:'ainda não verificado'}</div></div>
+    <div class="stat"><div class="k">Ineditismo</div><div class="v" style="${ic==='good'?'color:var(--ok)':ic==='warn'?'color:var(--amber)':ic==='bad'?'color:var(--red2)':''}">${md?md.inedit:'—'}</div><div class="s">${md?`${il} · ${md.likely.length} ${md.likely.length===1?'cópia provável':'cópias prováveis'}${md.precursors?.length?` · <span style="color:var(--amber)">pode ser cópia de ${md.precursors.length} ${md.precursors.length===1?'canal':'canais'}</span>`:''}`:'ainda não verificado'}</div></div>
     <div class="stat"><div class="k">Localização</div><div class="v" style="${lc==='good'?'color:var(--ok)':lc==='warn'?'color:var(--amber)':'color:var(--red2)'}">${lo.score}</div><div class="s">${ll==='Média'?'Adaptação média':ll+' de adaptar'} para o Brasil</div></div>`;
   renderLoc(d, s);
 }
@@ -1297,8 +1301,8 @@ async function checkModel(d, plan, onStep){
   for(const [i,r] of plan.rows.entries()){
     onStep(i, plan.rows.length, r.L);
     const q = r.q.trim(); if(!q) continue;
-    const p = {part:'snippet', type:'video', q, maxResults:25, relevanceLanguage:r.L, order:'relevance'};
-    if(d.created) p.publishedAfter = new Date(d.created).toISOString().replace(/\.\d+Z$/,'Z');
+    // sem limite de data: assim aparecem também os canais que chegaram ANTES (o analisado pode ser a cópia)
+    const p = {part:'snippet', type:'video', q, maxResults:50, relevanceLanguage:r.L, order:'relevance'};
     const sr = await api('search', p, 100);
     const ids = (sr.items||[]).map(x=>x.id?.videoId).filter(Boolean);
     if(!ids.length) continue;
@@ -1314,41 +1318,57 @@ async function checkModel(d, plan, onStep){
       refTitles.forEach((rt,j)=>{ const o = Math.max(simTitle(t, rt), simTitle(t, orig[j]?.title||'')*.9); if(o>best){ best=o; bi=j; } });
       if(best < .28) continue;   // parecido fraco só conta se o canal tiver outros vídeos parecidos
       const ref = orig[Math.min(bi, orig.length-1)];
-      if(ref && pub < Date.parse(ref.published)) continue;                 // a cópia vem depois do original
+      const before = !!ref && pub < Date.parse(ref.published);             // saiu ANTES do vídeo do canal analisado
       if(ref && ref.sec && sec && (sec < ref.sec*.4 || sec > ref.sec*2.5)) continue;
       const c = cmap[x.snippet.channelId]; if(!c) continue;
       const lang = titleLang(t, r.L);
       const e = chans[c.id] ||= { id:c.id, title:c.snippet.title, avatar:(c.snippet.thumbnails?.default||{}).url||'', subs: c.statistics?.hiddenSubscriberCount?null:+c.statistics?.subscriberCount||0,
-        created:c.snippet.publishedAt, lang, best:0, refs:new Set(), sims:{}, video:null };
-      e.refs.add(bi); e.sims[bi] = Math.max(e.sims[bi]||0, best);
-      if(best > e.best){ e.best = best; e.lang = lang; e.video = {id:x.id, title:t, views:+x.statistics?.viewCount||0}; }
+        created:c.snippet.publishedAt, lang, best:0, refs:new Set(), sims:{}, pre:{}, video:null, preVideo:null, views:0 };
+      const views = +x.statistics?.viewCount||0, vv = {id:x.id, title:t, views, published:x.snippet.publishedAt};
+      if(before){ e.pre[bi] = Math.max(e.pre[bi]||0, best); if(!e.preVideo || best>e.preBest){ e.preVideo = vv; e.preBest = best; } }
+      else { e.refs.add(bi); e.sims[bi] = Math.max(e.sims[bi]||0, best); }
+      e.views = Math.max(e.views, views);
+      if(best > e.best){ e.best = best; e.lang = lang; e.video = vv; }
     }
   }
-  const after = c => !d.created || Date.parse(c.created) >= Date.parse(d.created) - 30*864e5;
-  // conjunto: vários vídeos do mesmo canal parecidos com vídeos diferentes do original é sinal forte, mesmo que cada um só um pouco
-  const list = Object.values(chans).map(c=>{ const sum = Object.values(c.sims).reduce((m,x)=>m+x,0);
-      return {id:c.id, title:c.title, avatar:c.avatar, subs:c.subs, created:c.created, lang:c.lang, best:c.best, video:c.video, refs:c.refs.size,
-        likely: after(c) && (c.best>=.5 || (c.refs.size>=2 && sum>=.75) || c.refs.size>=3)}; })
-    .filter(c=>c.likely || c.best>=.34)
-    .sort((a,b)=>(b.likely-a.likely) || (b.refs-a.refs) || (b.best-a.best));
-  const likely = list.filter(c=>c.likely), maybe = list.filter(c=>!c.likely).slice(0,6);
+  // quanto mais público a cópia tem, mais ela pesa (cópia com 36 views quase não conta)
+  const weight = v => clamp(Math.log10(Math.max(v||0,1))/5, .15, 1);
+  const strong = sims => { const xs = Object.values(sims); const sum = xs.reduce((m,x)=>m+x,0); return xs.length && (Math.max(...xs)>=.5 || (xs.length>=2 && sum>=.75) || xs.length>=3); };
+  const older = c => d.created && Date.parse(c.created) < Date.parse(d.created) - 30*864e5;
+  const pack = (c, extra) => ({id:c.id, title:c.title, avatar:c.avatar, subs:c.subs, created:c.created, lang:c.lang, best:c.best, video:c.video, views:c.views, refs:c.refs.size, ...extra});
+  const likely = [], maybe = [], precursors = [], topic = [];
+  Object.values(chans).forEach(c=>{
+    const nPre = Object.keys(c.pre).length;
+    if(strong(c.pre))                       // tinha vídeos iguais ANTES: o canal analisado pode ser a modelagem
+      precursors.push(pack(c, {best:Math.max(...Object.values(c.pre)), video:c.preVideo||c.video, refs:nPre}));
+    else if(strong(c.sims) && !older(c)) likely.push(pack(c, {likely:true}));
+    else if(c.best>=.34 && (older(c) || nPre)) topic.push(pack(c, {}));      // canal antigo no mesmo assunto: assunto em alta, não cópia
+    else if(c.best>=.34) maybe.push(pack(c, {}));
+  });
+  const byViews = (a,b)=>(b.refs-a.refs) || (b.best-a.best) || (b.views-a.views);
+  likely.sort(byViews); maybe.sort(byViews); precursors.sort((a,b)=>(b.refs-a.refs)||(b.best-a.best)); topic.sort((a,b)=>b.best-a.best);
   const byLang = {}; likely.forEach(c=>{ byLang[c.lang]=(byLang[c.lang]||0)+1; });
   let inedit = 100;
-  likely.forEach(c=>{ inedit -= (c.lang==='pt'?30:20) + ((c.subs||0)>=100e3?10:0); });
-  maybe.forEach(()=>{ inedit -= 5; });
-  return { id:d.id, at:Date.now(), langs:plan.rows.map(r=>r.L), src:plan.src, auto:plan.auto, likely, maybe, byLang, inedit: Math.max(0, Math.round(inedit)) };
+  likely.forEach(c=>{ inedit -= ((c.lang==='pt'?30:20) + ((c.subs||0)>=100e3?10:0)) * weight(c.views); });
+  maybe.slice(0,6).forEach(c=>{ inedit -= 5*weight(c.views); });
+  precursors.forEach(c=>{ inedit -= (c.lang==='pt'?25:15) * weight(c.views); });
+  return { id:d.id, at:Date.now(), v:2, langs:plan.rows.map(r=>r.L), src:plan.src, auto:plan.auto, likely, maybe:maybe.slice(0,6), precursors:precursors.slice(0,6), topic:topic.slice(0,6), byLang, inedit: Math.max(0, Math.round(inedit)) };
 }
 function modelResult(md){
   const [ic, il] = inediLabel(md.inedit);
   const cl = (c, maybe) => `<div class="clone${maybe?' maybe':''}"><img src="${esc(c.avatar)}" alt="" referrerpolicy="no-referrer">
     <div><div class="n">${LANGS[c.lang]?LANGS[c.lang][1]+' ':''}<a href="#dossie" data-ch="${esc(c.id)}">${esc(c.title)}</a></div>
-      <div class="s">${fmt(c.subs)} inscritos · criado há ${ageLabel(c.created)} · <a href="https://www.youtube.com/watch?v=${esc(c.video?.id||'')}" target="_blank" rel="noopener">${esc(c.video?.title||'')}</a> (${fmt(c.video?.views)} views)</div></div>
+      <div class="s">${fmt(c.subs)} inscritos · criado há ${ageLabel(c.created)} · <a href="https://www.youtube.com/watch?v=${esc(c.video?.id||'')}" target="_blank" rel="noopener">${esc(c.video?.title||'')}</a> (${fmt(c.video?.views)} views)${(c.views??c.video?.views??0)<1000?' · <span style="color:var(--amber)">sem público ainda, pesa pouco</span>':''}</div></div>
     <div class="pc">${Math.round(c.best*100)}% parecido${c.refs>1?`<br>${c.refs} vídeos iguais`:''}</div></div>`;
+  const pre = md.precursors||[], top = md.topic||[];
   return `<div class="md">
     <div class="mdsum"><span class="big" style="color:${ic==='good'?'var(--ok)':ic==='warn'?'var(--amber)':'var(--red2)'}">${md.likely.length ? `Modelado ${md.likely.length} ${md.likely.length===1?'vez':'vezes'}` : 'Nenhuma modelagem encontrada'}</span><span class="mut">Ineditismo ${md.inedit}/100 · ${il}</span></div>
     <div class="langs">${md.langs.map(L=>{ const n=md.byLang[L]||0; return `<span class="lg ${n?'hit':'ok'}">${LANGS[L][1]} ${LANGS[L][0]}: ${n?n+(n>1?' cópias':' cópia'):'livre'}</span>`; }).join('')}</div>
+    ${pre.length?`<div class="prewarn"><b>Atenção: este canal pode ser uma modelagem.</b> ${pre.length===1?'Um canal já tinha':`${pre.length} canais já tinham`} vídeos iguais <b>antes</b> dele (${esc(pre[0].title)}${pre.length>1?' e outros':''}). O formato tem mais concorrência do que parece, e o ineditismo já desconta isso.</div>`:''}
     ${md.likely.length?`<div class="clones">${md.likely.map(c=>cl(c,false)).join('')}</div>`:''}
+    ${pre.length?`<div class="sect" style="margin-top:16px"><span>Chegaram antes · ${pre.length===1?'canal que já fazia isso':'canais que já faziam isso'}</span></div><div class="clones">${pre.map(c=>cl(c,false).replace('class="clone"','class="clone pre"')).join('')}</div>`:''}
     ${md.maybe.length?`<div class="sect" style="margin-top:16px"><span>Parecidos, mas sem certeza</span></div><div class="clones">${md.maybe.map(c=>cl(c,true)).join('')}</div>`:''}
+    ${top.length?`<div class="sect" style="margin-top:16px"><span>Mesmo assunto, sem ser cópia</span><span>canais antigos falando do tema do momento · não tira ineditismo</span></div><div class="clones">${top.map(c=>cl(c,true).replace('class="clone maybe"','class="clone topic"')).join('')}</div>`:''}
     <p style="margin-top:14px;font-size:13px;color:var(--mut)">É um indício, não uma prova: uma cópia que mudou muito os títulos pode passar despercebida. Verificado em ${new Date(md.at).toLocaleDateString('pt-BR')}${md.auto?'':' com buscas ajustadas à mão'}.</p>
     <div class="formfoot"><button class="btn sm" id="mdRedo">Verificar de novo</button></div></div>`;
 }
@@ -1470,7 +1490,7 @@ function renderArquivo(){
   $$('#mOut [data-del]').forEach(b=>b.onclick=()=>{ const [n,c]=b.dataset.del.split('|'); LS.set('matriz', LS.get('matriz',[]).filter(r=>!(r.niche===n && r.code===c))); renderArquivo(); });
   $('#aOut').innerHTML = al.length ? `<div class="alvos">${al.map(a=>`<div class="alvo"><img src="${esc(a.avatar)}" alt="" referrerpolicy="no-referrer"><div>
       <div class="n">${esc(a.title)}</div><div class="s">${fmt(a.subs)} inscritos · mediana ${fmt(a.med)}${a.created?` · ${ageLabel(a.created)}`:''}</div>
-      <div class="s" style="margin-top:4px;color:var(--mut2)">${a.nota!=null?`Nota <b style="color:var(--ink)">${a.nota}</b> · `:''}${a.loc!=null?`localização ${locLabel(a.loc)[1].toLowerCase()} · `:''}${a.mdx?(a.mdx.likely.length?`modelado ${a.mdx.likely.length}× (${Object.entries(a.mdx.byLang).map(([L,n])=>(LANGS[L]?LANGS[L][1]:L)+' '+n).join(' ')})`:'nenhuma modelagem encontrada'):'modelagens não verificadas'}</div>
+      <div class="s" style="margin-top:4px;color:var(--mut2)">${a.nota!=null?`Nota <b style="color:var(--ink)">${a.nota}</b> · `:''}${a.loc!=null?`localização ${locLabel(a.loc)[1].toLowerCase()} · `:''}${a.mdx?(a.mdx.precursors?.length?`<span style="color:var(--amber)">pode ser cópia de ${a.mdx.precursors.length} ${a.mdx.precursors.length===1?'canal':'canais'}</span> · `:'')+(a.mdx.likely.length?`modelado ${a.mdx.likely.length}× (${Object.entries(a.mdx.byLang).map(([L,n])=>(LANGS[L]?LANGS[L][1]:L)+' '+n).join(' ')})`:'nenhuma modelagem encontrada'):'modelagens não verificadas'}</div>
       ${a.notes?`<div class="x">${esc(a.notes)}</div>`:''}
       <div class="acts"><button class="btn sm" data-ch="${esc(a.id)}">Abrir dossiê</button><button class="btn sm" data-rm="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`
     : `<div class="empty"><b>Nenhum alvo salvo.</b><br>Abra o dossiê de um canal e clique em “Salvar como alvo”.</div>`;
