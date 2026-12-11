@@ -397,7 +397,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
     <div class="flow"><span>Radar</span><span>Caçada</span><span>Dossiê</span><span>Modelagens</span><span>Canal novo</span></div>
   </div>
   <div class="panel" style="margin-top:24px">
-    <div class="f"><label>Línguas da varredura</label><div class="chips" id="rCountries"></div></div>
+    <div class="f"><label>Línguas da varredura</label><div class="chips" id="rCountries"></div><p class="mut hide" id="rOneLang" style="font-size:13px;margin-top:2px">Na cota compartilhada, o Radar varre uma língua por vez. Com a <a href="#ajustes" style="color:var(--red2);text-decoration:underline">sua chave própria</a> dá para marcar várias.</p></div>
     <div class="formfoot">
       <div class="seg" id="rDays" role="group" aria-label="Período"><button data-d="30">30 dias</button><button data-d="90">3 meses</button><button data-d="180">6 meses</button></div>
       <span class="mut grow" id="rCost"></span>
@@ -687,6 +687,7 @@ function renderAuth(){
   if(auth && auth.exp>Date.now()){ b.className='btn sm'; b.innerHTML='<span class="dot"></span> Conectado'; b.title='Clique para sair'; }
   else { b.className='btn white sm'; b.textContent='Entrar com Google'; b.title=''; }
   b.classList.toggle('hide', k);
+  if(radarReady) syncRadarLangs();
 }
 $('#authBtn').onclick = () => (auth && auth.exp>Date.now()) ? logout() : login().then(()=>toast('Conectado. Pode caçar.')).catch(e=>toast(e.message,5000));
 // com chave própria não precisa de login: as buscas públicas usam a chave
@@ -945,6 +946,7 @@ function bindNewBar(id, rerender){
 
 /* ================= RADAR GERAL ================= */
 const RADAR_NICHES = NICHES.filter(n=>n.id!=='custom');
+var radarReady = false; // var: renderAuth pode rodar antes desta linha
 let rSel = new Set(LS.get('rCountries',['en']));
 let rDays = LS.get('rDays','90');
 $('#rCountries').innerHTML = COUNTRIES.map(c=>`<span class="chip${rSel.has(c.code)?' on':''}" data-c="${c.code}" role="checkbox" aria-checked="${rSel.has(c.code)}" tabindex="0">${c.flag} ${esc(c.name)}</span>`).join('');
@@ -954,10 +956,20 @@ function rCost(){
   const todo = jobs.filter(k=>!cacheGet(k)).length;
   $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'línguas':'língua'} · ≈ ${fmtInt(todo*102)} unidades de cota${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos uma língua';
 }
-$$('#rCountries .chip').forEach(ch=>{ const tog=()=>{ const c=ch.dataset.c; rSel.has(c)?rSel.delete(c):rSel.add(c); ch.classList.toggle('on'); ch.setAttribute('aria-checked',rSel.has(c)); LS.set('rCountries',[...rSel]); rCost(); };
+// cota compartilhada: uma língua por vez (fica a primeira marcada)
+function syncRadarLangs(){
+  const shared = !ytKey();
+  if(shared && rSel.size>1){ const first = COUNTRIES.map(c=>c.code).find(c=>rSel.has(c)); rSel = new Set([first]); LS.set('rCountries',[...rSel]); }
+  $$('#rCountries .chip').forEach(ch=>{ const on=rSel.has(ch.dataset.c); ch.classList.toggle('on',on); ch.setAttribute('aria-checked',on); });
+  $('#rOneLang').classList.toggle('hide', !shared);
+  rCost();
+}
+$$('#rCountries .chip').forEach(ch=>{ const tog=()=>{ const c=ch.dataset.c;
+    if(!rSel.has(c) && rSel.size>=1 && !ytKey()){ toast('Na cota compartilhada, uma língua por vez. Desmarque a atual ou cadastre a sua chave em Ajustes.', 4500); return; }
+    rSel.has(c)?rSel.delete(c):rSel.add(c); ch.classList.toggle('on'); ch.setAttribute('aria-checked',rSel.has(c)); LS.set('rCountries',[...rSel]); rCost(); };
   ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
 $$('#rDays button').forEach(b=>{ b.classList.toggle('on', b.dataset.d===rDays); b.onclick=()=>{ rDays=b.dataset.d; LS.set('rDays',rDays); $$('#rDays button').forEach(x=>x.classList.toggle('on',x===b)); rCost(); }; });
-rCost();
+syncRadarLangs(); radarReady = true;
 
 // força do achado de um canal: quanto passou do tamanho do canal, se é novo, se é pequeno e o tamanho do vídeo
 function findScore(v){
