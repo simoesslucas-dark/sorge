@@ -314,6 +314,50 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
   .dhead{grid-template-columns:auto minmax(0,1fr)}.stamp{grid-column:1/-1;justify-self:start}
 }
 @media(max-width:520px){.grid,.alvos{grid-template-columns:1fr}.view{padding-top:28px}.formfoot .btn.red{width:100%}.formfoot .grow{flex-basis:100%;order:2}.formfoot .btn.red{order:3}}
+/* ---------- MVP: chave própria, boas-vindas, ajustes, Radar borrado ---------- */
+.sharebar{background:rgba(232,179,106,.08);border-bottom:1px solid rgba(232,179,106,.3);font-size:13.5px}
+.sharebar .wrap,.netbar .wrap{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.sharebar p{flex:1 1 320px;color:var(--mut2)}
+.sharebar p b{color:var(--amber);font-weight:600}
+.netbar{background:var(--redbg);border-bottom:1px solid rgba(255,42,61,.45);font-size:13.5px}
+.keychip{font-family:var(--mono);font-size:12px;color:var(--ok);border:1px solid rgba(57,217,138,.35);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.keychip:hover{border-color:var(--ok)}
+.locked{filter:blur(7px);opacity:.5;pointer-events:none;user-select:none}
+.lock{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;border:1px solid rgba(255,42,61,.45);background:var(--redbg);border-radius:14px;padding:14px 16px;margin:12px 0 4px;font-size:14px}
+.lock p{flex:1 1 300px;color:var(--mut2)}
+.lock p b{color:var(--ink);font-weight:600}
+.err .fix{color:var(--red2);text-decoration:underline;text-underline-offset:2px;margin-left:6px;white-space:nowrap}
+.set{display:grid;gap:18px;margin-top:26px}
+.set .panel{padding:22px}
+.set h2,.welcome h2,.welcome h3{font-family:'Inter Tight',var(--sans);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.set h2{font-size:22px;margin-bottom:6px}
+.steps{list-style:none;counter-reset:s;display:grid;gap:12px;margin-top:16px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;font-size:14.5px;color:var(--mut2)}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,42,61,.6);display:grid;place-items:center;font:600 13px var(--mono);color:var(--ink)}
+.steps b{color:var(--ink);font-weight:600}
+.steps a,.set p a{color:var(--red2);text-decoration:underline;text-underline-offset:2px}
+.steps code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.keyrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.keyrow .in{flex:1 1 280px;font-family:var(--mono);font-size:14px}
+.kstat{margin-top:12px;font-size:14px;color:var(--mut)}
+.kstat.ok{color:var(--ok)}
+.kstat.bad{color:var(--red2)}
+dialog.welcome{margin:auto;max-width:660px;width:calc(100% - 28px);max-height:calc(100dvh - 28px);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:22px;padding:28px;overflow:auto}
+dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
+.welcome h2{font-size:32px;margin-top:16px}
+.welcome h2 b{color:var(--red)}
+.welcome h3{font-size:19px;margin-top:22px}
+.welcome .intro{color:var(--mut2);margin-top:8px;font-size:15.5px}
+.welcome .what{display:grid;gap:9px;margin-top:18px}
+.welcome .what div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;font-size:14.5px;color:var(--mut2)}
+.welcome .what b{color:var(--ink);font-weight:600}
+.welcome .paths{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.welcome .path{border:1px solid var(--line2);border-radius:14px;padding:14px;font-size:14px;color:var(--mut2)}
+.welcome .path.rec{border-color:rgba(255,42,61,.55);background:var(--redbg)}
+.welcome .path b{display:block;color:var(--ink);margin-bottom:4px;font-weight:600}
+.welcome .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.welcome .priv{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:560px){.welcome .paths{grid-template-columns:1fr}.welcome .what div{grid-template-columns:1fr;gap:0}dialog.welcome{padding:20px}.welcome h2{font-size:26px}.welcome .acts .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -328,13 +372,17 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
       <a href="#dossie" data-v="dossie">Dossiê</a>
       <a href="#viabilidade" data-v="viabilidade">Viabilidade</a>
       <a href="#arquivo" data-v="arquivo">Arquivo</a>
+      <a href="#ajustes" data-v="ajustes">Ajustes</a>
     </nav>
     <div class="right">
-      <span class="quota" id="quota" title="A cota diária da API do YouTube é compartilhada com o Cerebi e volta por volta das 5h (Brasília)."></span>
+      <span class="quota" id="quota"></span>
+      <a class="keychip hide" id="keyChip" href="#ajustes" title="As buscas usam a sua chave da API do YouTube">● sua chave</a>
       <button class="btn white sm" id="authBtn">Entrar com Google</button>
     </div>
   </div>
 </header>
+<div class="netbar hide" id="netBar" role="status"><div class="wrap"><b>Sem internet.</b> O que já está salvo continua aparecendo. Novas buscas voltam a funcionar quando a conexão voltar.</div></div>
+<div class="sharebar hide" id="shareBar"><div class="wrap"><p><b>Você está na cota compartilhada.</b> Ela é limitada e dividida entre todos que usam o Sorge, e o Radar mostra só o 1º lugar de cada lista. Com a sua chave grátis do YouTube, são 10.000 unidades por dia só suas.</p><a class="btn sm outline-red" href="#ajustes">Cadastrar minha chave →</a></div></div>
 
 
 <main>
@@ -386,7 +434,7 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 
   <div id="huntOut"></div>
 
-  <div class="rule"><span class="i">REGRA</span><p><b>Estudar, não copiar.</b> Use o que funciona lá fora para criar a nossa versão em português, com roteiro e narração próprios. Traduzir ou reaproveitar o vídeo dos outros cai na política de conteúdo "inautêntico" e o YouTube não monetiza.</p></div>
+  <div class="rule"><span class="i">REGRA</span><p><b>Estudar, não copiar.</b> Use o que funciona lá fora para criar a sua versão em português, com roteiro e narração próprios. Traduzir ou reaproveitar o vídeo dos outros cai na política de conteúdo "inautêntico" e o YouTube não monetiza.</p></div>
 </section>
 
 <!-- ================= DOSSIÊ ================= -->
@@ -438,9 +486,67 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
     <div class="formfoot"><button class="btn sm" id="bkCopy">Copiar backup</button><button class="btn sm" id="bkLoad">Restaurar</button></div>
   </div>
 </section>
+
+<!-- ================= AJUSTES ================= -->
+<section class="view wrap hide" id="v-ajustes">
+  <div class="kicker">Ajustes</div>
+  <h1 class="h1">Conecte o Sorge<br>ao YouTube.</h1>
+  <p class="lead">O Sorge só lê dados públicos do YouTube. Com a sua chave, cada busca sai da sua própria cota diária, sem dividir com ninguém.</p>
+  <div class="set">
+    <div class="panel">
+      <h2>Sua chave da API do YouTube</h2>
+      <p class="mut" style="font-size:14px">Grátis e sem cartão. Fica guardada só neste navegador e só é enviada ao Google.</p>
+      <div class="keyrow"><input class="in" id="kIn" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="Sua chave da API do YouTube"><button class="btn sm" id="kShow" type="button">Mostrar</button></div>
+      <div class="formfoot"><button class="btn sm" id="kTest" type="button">Testar</button><button class="btn red sm" id="kSave" type="button">Salvar chave</button><span class="grow"></span><button class="btn sm hide" id="kDel" type="button">Remover chave</button></div>
+      <div class="kstat" id="kStat" role="status" aria-live="polite"></div>
+    </div>
+    <div class="panel">
+      <h2>Como criar a sua chave</h2>
+      <p class="mut" style="font-size:14px">Leva uns 5 minutos e é feito uma vez só.</p>
+      <ol class="steps">
+        <li><span>Abra o <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> e entre com a sua conta do Google. Na primeira vez, aceite os termos de uso.</span></li>
+        <li><span><b>Crie um projeto.</b> Dê um nome, como <code>meu-sorge</code>, e clique em <b>Criar</b>. Confira se ele ficou selecionado no topo da página.</span></li>
+        <li><span><b>Ative a API.</b> Abra a página da <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> e clique em <b>Ativar</b>.</span></li>
+        <li><span><b>Crie a chave.</b> Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a>, clique em <b>Criar credenciais</b> → <b>Chave de API</b> e copie a chave. Ela começa com <code>AIza</code>.</span></li>
+        <li><span><b>Proteja a chave</b> (recomendado). Em Credenciais, clique no nome da chave. Em <b>Restrições de aplicativos</b>, escolha <b>Sites</b> e adicione <code id="kOrigin"></code>. Em <b>Restrições de API</b>, escolha <b>Restringir chave</b> e marque só a YouTube Data API v3. Clique em <b>Salvar</b>.</span></li>
+        <li><span><b>Cole a chave aqui em cima</b> e clique em <b>Testar</b>. Se der erro logo depois de criar, espere uns 5 minutos: o Google demora um pouco para liberar a chave.</span></li>
+      </ol>
+      <p class="mut" style="font-size:13.5px;margin-top:16px">Cada chave tem 10.000 unidades por dia, que voltam por volta das 5h (Brasília). Uma caçada custa cerca de 102 unidades, um dossiê cerca de 3 e uma varredura completa do Radar cerca de 1.300 por língua.</p>
+    </div>
+    <div class="panel">
+      <h2>Sem chave: cota compartilhada</h2>
+      <p class="mut" style="font-size:14px">Dá para usar o Sorge só entrando com o Google, mas as buscas saem de uma cota única, dividida entre todos os usuários. Ela pode acabar no meio do dia, o Radar varre uma língua por vez e mostra só o 1º lugar de cada lista.</p>
+      <div class="formfoot"><button class="btn sm" id="sLogin" type="button">Entrar com Google</button><span class="mut" id="sLoginSt"></span></div>
+    </div>
+    <div class="panel">
+      <h2>Dados deste navegador</h2>
+      <p class="mut" style="font-size:14px">Alvos, matriz, modelagens e varreduras ficam só aqui. Antes de trocar de navegador ou de aparelho, copie o backup na aba <a href="#arquivo">Arquivo</a>.</p>
+      <div class="formfoot"><button class="btn sm" id="sWelcome" type="button">Ver a apresentação de novo</button><button class="btn sm" id="sWipe" type="button">Apagar tudo do Sorge</button></div>
+    </div>
+  </div>
+</section>
 </main>
 
-<footer><div class="wrap"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Sorge · inteligência de canais · <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span> · irmão do <a href="../cerebi/">Cerebi</a></span><span>Só leitura no YouTube. Nada sai deste navegador.</span></div></footer>
+<footer><div class="wrap"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Sorge · inteligência de canais · <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span></span><span>Só lê dados públicos do YouTube. Seus dados ficam neste navegador.</span></div></footer>
+<dialog class="welcome" id="welcome" aria-labelledby="wTitle">
+  <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span>
+  <h2 id="wTitle" tabindex="-1" autofocus style="outline:none">Bem-vindo ao Sorge<b>.</b></h2>
+  <p class="intro">O Sorge acha os canais e os vídeos que estão explodindo no YouTube, em 6 línguas, para você decidir que canal criar e em quem se inspirar.</p>
+  <div class="what">
+    <div><b>Radar</b><span>Varre todos os nichos de uma vez e mostra os canais com os achados mais fortes, inclusive os estreantes.</span></div>
+    <div><b>Caçada</b><span>Os vídeos que fizeram muito mais views do que o tamanho do canal, por nicho e língua.</span></div>
+    <div><b>Dossiê</b><span>A ficha de um canal: ritmo, duração, melhores vídeos, se já foi copiado e se dá para trazer para o Brasil.</span></div>
+    <div><b>Viabilidade</b><span>Uma nota de 0 a 100 para um nicho em cada língua.</span></div>
+    <div><b>Arquivo</b><span>Os nichos e os canais que você guardou.</span></div>
+  </div>
+  <h3>Para começar, conecte ao YouTube</h3>
+  <div class="paths">
+    <div class="path rec"><b>Sua chave grátis · recomendado</b>Crie uma chave da API do YouTube no Google Cloud (uns 5 minutos, com passo a passo) e cole em Ajustes. São 10.000 unidades por dia só suas, e o Radar aparece inteiro.</div>
+    <div class="path"><b>Cota compartilhada</b>Entre com o Google e use a cota dividida entre todos os usuários. Ela é limitada, e o Radar mostra só o 1º lugar de cada lista.</div>
+  </div>
+  <div class="acts"><button class="btn red" id="wKey" type="button">Criar minha chave <span class="arr">→</span></button><button class="btn" id="wSkip" type="button">Começar com a cota compartilhada</button></div>
+  <p class="priv">Tudo o que você salva fica só neste navegador. O Sorge só lê dados públicos do YouTube.</p>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -531,13 +637,22 @@ function oMark(){
 }
 const loading = msg => `<div class="loading"><span class="o">${oMark()}</span><span>${esc(msg)}</span></div>`;
 const busy = on => document.body.classList.toggle('busy', on);
-const errBox = e => `<div class="err">${esc(e.message||e)}</div>`;
+const OFFLINE = 'Sem internet. Confira a conexão e tente de novo.';
+const fail = (msg, fix) => Object.assign(new Error(msg), fix ? {fix} : {});
+const errBox = e => `<div class="err">${esc(e.message||e)}${e.fix==='ajustes'?`<a class="fix" href="#ajustes">Abrir Ajustes →</a>`:''}</div>`;
 
 /* ================= COTA ================= */
 const quotaDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
-function quotaUsed(){ const q=LS.get('quota',{}); return q.d===quotaDay()?q.u:0; }
-function addQuota(u){ LS.set('quota',{d:quotaDay(),u:quotaUsed()+u}); renderQuota(); }
-function renderQuota(){ $('#quota').innerHTML = `cota hoje <b>${fmtInt(quotaUsed())}</b> / 10.000`; }
+// com chave própria a conta é da cota da pessoa; sem chave, é o quanto ela gastou da cota compartilhada
+const ytKey = () => String(LS.get('ytKey','')||'').trim();
+const qKey = () => ytKey() ? 'quotaK' : 'quota';
+function quotaUsed(){ const q=LS.get(qKey(),{}); return q.d===quotaDay()?q.u:0; }
+function addQuota(u){ LS.set(qKey(),{d:quotaDay(),u:quotaUsed()+u}); renderQuota(); }
+function renderQuota(){
+  const q = $('#quota');
+  if(ytKey()){ q.innerHTML = `sua cota hoje <b>${fmtInt(quotaUsed())}</b> / 10.000`; q.title = 'Cota diária da sua chave da API do YouTube. Volta por volta das 5h (Brasília).'; }
+  else { q.innerHTML = `cota compartilhada · você usou <b>${fmtInt(quotaUsed())}</b>`; q.title = 'Sem chave própria, as buscas saem de uma cota única dividida entre todos os usuários. Cadastre a sua chave em Ajustes.'; }
+}
 
 /* ================= LOGIN GOOGLE (só leitura) ================= */
 const SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
@@ -551,7 +666,7 @@ function loadGis(){
 }
 function login(){
   return new Promise((res,rej)=>{
-    if(!window.google?.accounts?.oauth2){ loadGis().catch(()=>{}); return rej(new Error('O login do Google ainda está carregando (ou não funciona neste endereço). Use o Sorge pelo GitHub Pages e tente de novo.')); }
+    if(!window.google?.accounts?.oauth2){ loadGis().catch(()=>{}); return rej(fail(navigator.onLine===false ? OFFLINE : 'O login do Google ainda está carregando. Espere alguns segundos e tente de novo. Com a sua chave cadastrada em Ajustes, o login não é necessário.', 'ajustes')); }
     const tc = google.accounts.oauth2.initTokenClient({ client_id:clientId(), scope:SCOPE,
       callback: r => { if(r.error) return rej(new Error('O Google recusou: '+(r.error_description||r.error)));
         auth = {token:r.access_token, exp:Date.now()+((+r.expires_in||3600)-90)*1000};
@@ -564,25 +679,59 @@ function login(){
 }
 function logout(){ if(auth && window.google?.accounts?.oauth2) try{ google.accounts.oauth2.revoke(auth.token,()=>{}); }catch{} auth=null; try{ sessionStorage.removeItem('sorge.auth'); }catch{} renderAuth(); toast('Você saiu da conta do Google'); }
 function renderAuth(){
-  const b=$('#authBtn');
+  const b=$('#authBtn'), k=!!ytKey();
+  $('#keyChip').classList.toggle('hide', !k);
+  $('#shareBar').classList.toggle('hide', k || location.hash==='#ajustes');
+  const st=$('#sLoginSt'); if(st) st.textContent = auth && auth.exp>Date.now() ? 'Conectado.' : '';
   if(auth && auth.exp>Date.now()){ b.className='btn sm'; b.innerHTML='<span class="dot"></span> Conectado'; b.title='Clique para sair'; }
   else { b.className='btn white sm'; b.textContent='Entrar com Google'; b.title=''; }
+  b.classList.toggle('hide', k);
 }
 $('#authBtn').onclick = () => (auth && auth.exp>Date.now()) ? logout() : login().then(()=>toast('Conectado. Pode caçar.')).catch(e=>toast(e.message,5000));
-const ensureAuth = async () => (auth && auth.exp>Date.now()) ? auth : login();
+// com chave própria não precisa de login: as buscas públicas usam a chave
+const ensureAuth = async () => ytKey() ? null : (auth && auth.exp>Date.now()) ? auth : login();
+
+/* ---------- erros claros ---------- */
+const YT = 'https://www.googleapis.com/youtube/v3/';
+const NO_NET = 'Não consegui falar com o YouTube. Confira a internet e tente de novo.';
+async function ytFetch(u, o){
+  if(navigator.onLine===false) throw fail(OFFLINE);
+  try{ return await fetch(u, o); }catch{ throw fail(navigator.onLine===false ? OFFLINE : NO_NET); }
+}
+function ytError(status, j, withKey){
+  const e = j.error || {}, reason = e.errors?.[0]?.reason || '', txt = reason+' '+(e.message||'')+' '+JSON.stringify(e.details||[]);
+  if(/quotaExceeded|dailyLimitExceeded/.test(reason)) return withKey
+    ? fail('A cota diária da sua chave acabou (10.000 unidades). Ela volta por volta das 5h, horário de Brasília. O que já está no cache continua aparecendo.')
+    : fail('A cota compartilhada do Sorge acabou por hoje. Ela volta por volta das 5h, horário de Brasília. Para continuar agora, cadastre a sua chave grátis em Ajustes.', 'ajustes');
+  if(/rateLimitExceeded/.test(reason)) return fail('O YouTube pediu uma pausa: muitas buscas em pouco tempo. Espere um minuto e tente de novo.');
+  if(withKey){
+    if(/keyInvalid|API_KEY_INVALID|API key not valid|keyExpired|API_KEY_EXPIRED/i.test(txt)) return fail('A sua chave da API do YouTube não é válida. Confira em Ajustes se ela foi copiada inteira.', 'ajustes');
+    if(/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(txt)) return fail('A YouTube Data API v3 não está ativada no projeto da sua chave. Ative no Google Cloud (passo 3 em Ajustes) e espere uns minutos.', 'ajustes');
+    if(/referer|referrer|ipRefererBlocked/i.test(txt)) return fail(`A sua chave está liberada só para outros sites. No Google Cloud, adicione ${location.origin}/* em Restrições de aplicativos (passo 5 em Ajustes).`, 'ajustes');
+    if(/API_KEY_SERVICE_BLOCKED|blocked/i.test(txt)) return fail('A sua chave não tem permissão para a YouTube Data API v3. Em Restrições de API, marque a YouTube Data API v3 (passo 5 em Ajustes).', 'ajustes');
+  }
+  if(status>=500) return fail('O YouTube está instável agora. Tente de novo em alguns minutos.');
+  return fail('O YouTube recusou a busca: '+(e.message || 'erro '+status));
+}
 
 async function api(path, params, cost){
-  const a = await ensureAuth();
-  const r = await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams(params), {headers:{Authorization:'Bearer '+a.token}});
-  addQuota(cost);
+  const key = ytKey(); let r;
+  if(key) r = await ytFetch(YT+path+'?'+new URLSearchParams({...params, key}));
+  else { const a = await ensureAuth(); r = await ytFetch(YT+path+'?'+new URLSearchParams(params), {headers:{Authorization:'Bearer '+a.token}}); }
   const j = await r.json().catch(()=>({}));
   if(!r.ok){
-    const reason = j.error?.errors?.[0]?.reason;
-    if(r.status===401){ auth=null; try{ sessionStorage.removeItem('sorge.auth'); }catch{} renderAuth(); throw new Error('O login expirou. Clique em "Entrar com Google" e tente de novo.'); }
-    if(reason==='quotaExceeded' || reason==='dailyLimitExceeded') throw new Error('A cota diária do YouTube acabou (ela é dividida com o Cerebi). Volta por volta das 5h, horário de Brasília.');
-    throw new Error('YouTube: '+(j.error?.message || 'erro '+r.status));
+    if(r.status===401 && !key){ auth=null; try{ sessionStorage.removeItem('sorge.auth'); }catch{} renderAuth(); throw fail('O login expirou. Clique em "Entrar com Google" e tente de novo.'); }
+    throw ytError(r.status, j, !!key);
   }
+  addQuota(cost);
   return j;
+}
+// testa uma chave sem salvar (1 unidade, um vídeo público fixo)
+async function testKey(k){
+  const r = await ytFetch(YT+'videos?'+new URLSearchParams({part:'id', id:'jNQXAC9IVRw', key:k}));
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw ytError(r.status, j, true);
+  return true;
 }
 
 /* ================= CACHE (economiza cota) ================= */
@@ -821,9 +970,10 @@ function findScore(v){
 $('#rBtn').onclick = async () => {
   const codes = COUNTRIES.map(c=>c.code).filter(c=>rSel.has(c));
   if(!codes.length){ toast('Escolha pelo menos uma língua'); return; }
+  if(!ytKey() && codes.length>1){ toast('Na cota compartilhada, o Radar varre uma língua por vez. Deixe só uma marcada, ou cadastre a sua chave em Ajustes.', 6000); return; }
   const jobs = codes.flatMap(code=>RADAR_NICHES.map(n=>({code, n})));
   const need = jobs.filter(j=>!cacheGet(rKey(j.code,j.n))).length*102;
-  if(need > 10000-quotaUsed() && !confirm(`A varredura usa cerca de ${fmtInt(need)} unidades e a cota de hoje pode não bastar. O Sorge mostra o que conseguir buscar. Continuar?`)) return;
+  if(ytKey() && need > 10000-quotaUsed() && !confirm(`A varredura usa cerca de ${fmtInt(need)} unidades e a cota de hoje pode não bastar. O Sorge mostra o que conseguir buscar. Continuar?`)) return;
   const btn=$('#rBtn'); btn.disabled=true; busy(true);
   const rows=[], vids=[]; let fail=null;
   try{
@@ -857,11 +1007,15 @@ $('#rBtn').onclick = async () => {
   LS.set('radar', radar);
   renderRadar();
 };
+// sem chave própria o Radar é uma prévia: só o 1º lugar de cada lista aparece
+const isLocked = () => !ytKey();
+const lockNote = (n, what) => n>0 ? `<div class="lock"><p><b>Mais ${n} ${what} borrados.</b> Na cota compartilhada, o Radar mostra só o 1º lugar. Com a sua chave grátis do YouTube você vê a lista inteira.</p><a class="btn sm red" href="#ajustes">Cadastrar minha chave →</a></div>` : '';
 function renderRadar(){
   const r = LS.get('radar', null);
   if(!r){ $('#rOut').innerHTML = `<div class="empty" style="margin-top:26px"><b>Nenhuma varredura ainda.</b><br>Escolha as línguas e clique em “Varrer todos os nichos”. Só com o inglês, gasta cerca de ${fmtInt(RADAR_NICHES.length*102)} unidades (de 10.000 por dia), e o resultado fica guardado.</div>`; return; }
   const rows = [...r.rows].sort((a,b)=>b.score-a.score);
-  const trow = (v,i) => `<div class="tr">
+  const L = isLocked(), lk = i => L && i>0;
+  const trow = (v,i) => `<div class="tr${lk(i)?' locked':''}"${lk(i)?' inert aria-hidden="true"':''}>
     <div class="rk">${i+1}</div>
     <a class="th" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="mult ${v.mult>=10?'hot':''}">${fmtX(v.mult)}</span></a>
     <div><div class="nm"><a href="#dossie" data-ch="${esc(v.channelId)}">${esc(v.channelTitle)}</a></div>
@@ -873,16 +1027,19 @@ function renderRadar(){
     ${r.partial?`<div class="err">A varredura parou no meio: ${esc(r.partial)} Os resultados abaixo são parciais.</div>`:''}
     <h2 class="h2">Top 10 canais <span class="count">${r.codes.map(c=>C[c].flag).join(' ')} · ${r.days==='30'?'últimos 30 dias':r.days==='90'?'últimos 3 meses':'últimos 6 meses'} · ${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></h2>
     <div class="toplist">${r.topCh.map(trow).join('')}</div>
+    ${L?lockNote(r.topCh.length-1,'canais do top 10'):''}
     <p class="legend" style="margin-top:12px"><span><b>Força</b> (0 a 100): quanto o melhor vídeo passou do tamanho do canal 45% · canal novo 25% · canal pequeno 15% · tamanho do vídeo 15%. No dossiê, verifique se o canal já foi modelado.</span></p>
     <h2 class="h2">Estreantes <span class="count">canais com o 1º vídeo recente que já estão performando</span></h2>
     <div id="rNew"></div>
-    <h2 class="h2">Nichos mais quentes <span class="count">nota de viabilidade · clique para caçar</span><span style="flex:1"></span><button class="btn outline-red sm" id="rSave">Salvar na matriz</button></h2>
+    <h2 class="h2">Nichos mais quentes <span class="count">nota de viabilidade · clique para caçar</span><span style="flex:1"></span>${L?'':'<button class="btn outline-red sm" id="rSave">Salvar na matriz</button>'}</h2>
     <div class="tblwrap"><table class="tbl"><thead><tr><th>Nicho</th><th>Língua</th><th>Nota</th><th>Veredito</th><th>Demanda</th><th>Pequenos explodindo</th><th>Canais novos</th><th>RPM est.</th></tr></thead><tbody>
-      ${rows.map(x=>{ const [c,t]=verdict(x.score); return `<tr class="click" data-n="${x.niche}" data-c="${x.code}"><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${C[x.code].flag} ${esc(C[x.code].name)}</td><td>${scoreBar(x.score)}</td><td><span class="tag ${c}">${t}</span></td>
+      ${rows.map((x,i)=>{ const [c,t]=verdict(x.score); return `<tr class="click${lk(i)?' locked':''}" data-n="${x.niche}" data-c="${x.code}"${lk(i)?' inert aria-hidden="true"':''}><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${C[x.code].flag} ${esc(C[x.code].name)}</td><td>${scoreBar(x.score)}</td><td><span class="tag ${c}">${t}</span></td>
         <td class="num">${fmt(x.med)}</td><td class="num">${x.small} <span class="mut">/ ${x.n}</span></td><td class="num">${x.fresh} <span class="mut">/ ${x.chans}</span></td><td class="num">${usd(x.rpm[0])}–${x.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td></tr>`; }).join('')}
     </tbody></table></div>
+    ${L?lockNote(rows.length-1,'nichos'):''}
     <h2 class="h2">Vídeos que mais explodiram</h2>
-    <div class="grid">${r.topVid.map(vidCard).join('')}</div>`;
+    <div class="grid">${r.topVid.map((v,i)=>lk(i)?`<div class="locked" inert aria-hidden="true">${vidCard(v)}</div>`:vidCard(v)).join('')}</div>
+    ${L?lockNote(r.topVid.length-1,'vídeos'):''}`;
   renderRadarNew(r);
   $$('#rOut tr.click').forEach(tr=>tr.onclick=()=>{
     const n=N[tr.dataset.n], code=tr.dataset.c;
@@ -890,7 +1047,7 @@ function renderRadar(){
     hDur='any'; $$('#hDur button').forEach(b=>b.classList.toggle('on',b.dataset.d==='any'));
     location.hash='#cacada'; $('#huntBtn').click();
   });
-  $('#rSave').onclick = () => {
+  if($('#rSave')) $('#rSave').onclick = () => {
     const m = LS.get('matriz',[]);
     r.rows.forEach(x=>{ const row={niche:x.name, code:x.code, score:x.score, med:x.med, small:x.small, n:x.n, fresh:x.fresh, chans:x.chans, big:x.big, rpm:x.rpm, days:r.days, q:x.q, at:r.at};
       const i=m.findIndex(y=>y.niche===x.name && y.code===x.code); i>=0 ? m[i]=row : m.push(row); });
@@ -903,7 +1060,8 @@ function renderRadarNew(r){
   if(!r.cands){ box.innerHTML = `<div class="empty">Esta varredura é de antes da função Estreantes. Rode uma nova varredura para ver os canais estreantes.</div>`; return; }
   const pending = r.cands.filter(c=>!firstInfo(c.channelId)).length;
   const list = r.cands.map(v=>{ const ns=newStat(v); return ns && ns.vpd>=newVpd ? {...v, ns} : null; }).filter(Boolean).sort((a,b)=>b.ns.vpd-a.ns.vpd).slice(0,10);
-  const row = (v,i) => `<div class="tr">
+  const L = isLocked(), lk = i => L && i>0;
+  const row = (v,i) => `<div class="tr${lk(i)?' locked':''}"${lk(i)?' inert aria-hidden="true"':''}>
     <div class="rk">${i+1}</div>
     <a class="th" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="mult ${v.mult>=10?'hot':''}">${fmtX(v.mult)}</span></a>
     <div><div class="nm"><a href="#dossie" data-ch="${esc(v.channelId)}">${esc(v.channelTitle)}</a></div>
@@ -911,7 +1069,7 @@ function renderRadarNew(r){
       <div class="meta2"><span class="stre">1º vídeo ${daysLabel(v.ns.days)}</span><span class="nt">${esc(v.nicheName)}</span><span>${C[v.code].flag}</span><span><b>${fmtInt(v.chVideos)}</b> ${v.chVideos===1?'vídeo':'vídeos'}</span><span><b>${fmt(v.subs)}</b> inscritos</span><span><b>${fmt(v.chViews)}</b> views no canal</span></div></div>
     <div class="acts"><div class="sc"><b>${fmt(v.ns.vpd)}</b>views/dia</div><button class="btn sm" data-ch="${esc(v.channelId)}">Dossiê →</button></div>
   </div>`;
-  box.innerHTML = newBar('rNewBar') + (list.length ? `<div class="toplist">${list.map(row).join('')}</div>`
+  box.innerHTML = newBar('rNewBar') + (list.length ? `<div class="toplist">${list.map(row).join('')}</div>${L?lockNote(list.length-1,'estreantes'):''}`
       : `<div class="empty"><b>Nenhum estreante nessa janela.</b><br>Aumente a janela de dias ou baixe o mínimo de views por dia. Varreduras de “30 dias” trazem mais estreantes.</div>`)
     + (pending ? `<div class="formfoot"><span class="mut grow">${pending} ${pending>1?'canais ainda não verificados':'canal ainda não verificado'} (≈ ${pending} ${pending>1?'unidades':'unidade'} de cota)</span><button class="btn sm outline-red" id="rNewCheck">Verificar agora</button></div>` : '')
     + `<p class="legend" style="margin-top:10px"><span>Views por dia = views totais do canal ÷ dias desde o 1º vídeo. Só entram canais com até 50 vídeos.</span></p>`;
@@ -1452,7 +1610,7 @@ function insights(v){
       out.push(`<b>Lacuna em português:</b> em ${esc(C[topAbroad.code].name.toLowerCase())} há ${topAbroad.st.small} vídeos de canais pequenos explodindo, contra ${home.st.small} em português. Formato provado lá fora e pouco explorado aqui.`);
     else if(home.st.small>=8) out.push(`<b>Em português já tem canal pequeno explodindo</b> (${home.st.small} vídeos). O nicho está vivo aqui; a diferença vai estar no formato e na qualidade.`);
     if(home.st.bigShare>=.5) out.push(`Em português, ${Math.round(home.st.bigShare*100)}% dos vídeos do topo são de canais com 1 milhão+ de inscritos. Concorrência pesada.`);
-  } else out.push('Inclua o português na análise para ver a lacuna entre lá fora e o nosso mercado.');
+  } else out.push('Inclua o português na análise para ver a lacuna entre lá fora e o mercado brasileiro.');
   out.push('Clique numa linha para ver os vídeos daquela língua na Caçada.');
   return out;
 }
@@ -1470,7 +1628,7 @@ function renderV(){
     </table></div>
     <div class="insight">${insights(v).map(x=>`<div>${x}</div>`).join('')}</div>
     <div class="legend"><span><b>Como a nota é feita:</b> demanda 25% · pequenos explodindo 25% · RPM estimado 25% · canais novos 15% · poucos gigantes 10%.</span>
-    <span>O RPM é uma <b>estimativa</b> de mercado (o YouTube não mostra o RPM dos outros). O RPM real dos nossos canais está no Cerebi.</span></div>`;
+    <span>O RPM é uma <b>estimativa</b> de mercado (o YouTube não mostra o RPM dos outros). O RPM real de um canal só o dono vê, no YouTube Studio.</span></div>`;
   $$('#vOut tr.click').forEach(tr=>tr.onclick=()=>{
     const r=v.rows.find(x=>x.code===tr.dataset.code); lastHunt=r.hunt; huntSort='mult'; huntMax=0;
     $('#hCountry').value=r.code; $('#hQ').value=r.q; qTouched=true; $('#hDays').value=v.days; hDur='any'; $$('#hDur button').forEach(b=>b.classList.toggle('on',b.dataset.d==='any'));
@@ -1528,7 +1686,7 @@ $('#bkLoad').onclick = () => {
 };
 
 /* ================= NAVEGAÇÃO ================= */
-const VIEWS = ['radar','cacada','dossie','viabilidade','arquivo'];
+const VIEWS = ['radar','cacada','dossie','viabilidade','arquivo','ajustes'];
 function route(){
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'radar';
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide', x!==v));
@@ -1536,10 +1694,61 @@ function route(){
   if(v==='arquivo') renderArquivo();
   if(v==='radar'){ renderRadar(); rCost(); }
   if(v==='viabilidade') vCost();
+  if(v==='ajustes') renderAjustes();
+  renderAuth();
   window.scrollTo({top:0});
 }
+
+/* ================= AJUSTES ================= */
+$('#kOrigin').textContent = (location.origin && location.origin!=='null' ? location.origin : 'https://seu-site') + '/*';
+const kStat = (cls, msg) => { const s=$('#kStat'); s.className='kstat'+(cls?' '+cls:''); s.textContent=msg; };
+function renderAjustes(){
+  const k = ytKey(); $('#kIn').value = k; $('#kDel').classList.toggle('hide', !k);
+  k ? kStat('ok', 'Chave salva. As buscas usam a sua cota.') : kStat('', 'Nenhuma chave salva: as buscas usam a cota compartilhada.');
+}
+const keyLooksOk = k => /^AIza[\w-]{30,}$/.test(k);
+async function checkKeyField(){
+  const k = $('#kIn').value.trim();
+  if(!k){ kStat('bad', 'Cole a sua chave no campo acima.'); return null; }
+  if(!keyLooksOk(k)) kStat('', 'Essa chave não tem o formato comum (começa com AIza e tem 39 caracteres). Testando assim mesmo…');
+  else kStat('', 'Testando a chave…');
+  try{ await testKey(k); return k; }
+  catch(e){ kStat('bad', e.message); return null; }
+}
+$('#kShow').onclick = () => { const i=$('#kIn'), sh=i.type==='password'; i.type = sh?'text':'password'; $('#kShow').textContent = sh?'Ocultar':'Mostrar'; };
+$('#kTest').onclick = async () => { const b=$('#kTest'); b.disabled=true; const k = await checkKeyField(); b.disabled=false;
+  if(k) kStat('ok', k===ytKey() ? 'A chave salva está funcionando.' : 'A chave funciona. Clique em “Salvar chave” para usar.'); };
+$('#kSave').onclick = async () => { const b=$('#kSave'); b.disabled=true; const k = await checkKeyField(); b.disabled=false;
+  if(!k) return;
+  LS.set('ytKey', k); renderAjustes(); renderQuota(); renderAuth(); toast('Chave salva. Agora as buscas usam a sua cota.');
+};
+$('#kIn').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#kSave').click(); });
+$('#kDel').onclick = () => { if(!confirm('Remover a sua chave deste navegador? As buscas voltam para a cota compartilhada.')) return;
+  LS.set('ytKey',''); renderAjustes(); renderQuota(); renderAuth(); toast('Chave removida'); };
+$('#sLogin').onclick = () => login().then(()=>{ renderAuth(); toast('Conectado.'); }).catch(e=>toast(e.message,5000));
+$('#sWipe').onclick = () => {
+  if(!confirm('Apagar todos os dados do Sorge neste navegador: alvos, matriz, modelagens, varreduras, cache e a sua chave? Isso não tem volta.')) return;
+  try{ Object.keys(localStorage).filter(k=>k.startsWith('sorge.')).forEach(k=>localStorage.removeItem(k)); sessionStorage.removeItem('sorge.auth'); }catch{}
+  location.hash = '#radar'; location.reload();
+};
+
+/* ================= BOAS-VINDAS ================= */
+const wDlg = $('#welcome');
+function showWelcome(){ try{ wDlg.showModal(); }catch{ wDlg.setAttribute('open',''); } }
+function closeWelcome(){ LS.set('welcomed', 1); try{ wDlg.close(); }catch{ wDlg.removeAttribute('open'); } }
+wDlg.addEventListener('close', ()=>LS.set('welcomed', 1));
+$('#wKey').onclick = () => { closeWelcome(); location.hash = '#ajustes'; };
+$('#wSkip').onclick = closeWelcome;
+$('#sWelcome').onclick = showWelcome;
+
+/* ================= INTERNET ================= */
+const renderNet = () => $('#netBar').classList.toggle('hide', navigator.onLine!==false);
+addEventListener('offline', renderNet);
+addEventListener('online', ()=>{ renderNet(); toast('A conexão voltou.'); });
+renderNet();
 addEventListener('hashchange', route);
 route(); renderQuota(); renderAuth();
+if(!LS.get('welcomed', 0) && !ytKey()) showWelcome();
 loadGis().catch(()=>{});
 
 /* ---------- o "o" que observa ---------- */
