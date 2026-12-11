@@ -362,6 +362,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
 </style>
 </head>
 <body>
+<script src="https://acesso.umbradark.com.br/umbra-acesso.js" data-ferramenta="sorge"></script>
 
 <header class="top">
   <div class="wrap bar">
@@ -521,7 +522,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
     <div class="panel">
       <h2>Dados deste navegador</h2>
       <p class="mut" style="font-size:14px">Alvos, matriz, modelagens e varreduras ficam só aqui. Antes de trocar de navegador ou de aparelho, copie o backup na aba <a href="#arquivo">Arquivo</a>.</p>
-      <div class="formfoot"><button class="btn sm" id="sWelcome" type="button">Ver a apresentação de novo</button><button class="btn sm" id="sWipe" type="button">Apagar tudo do Sorge</button></div>
+      <div class="formfoot"><button class="btn sm" id="sWelcome" type="button">Ver a apresentação de novo</button><button class="btn sm" id="sWipe" type="button">Apagar tudo do Sorge</button><span class="grow"></span><button class="btn sm" id="sUmbraOut" type="button" style="color:var(--mut);border-color:var(--line)">Sair da conta Umbra</button></div>
     </div>
   </div>
 </section>
@@ -1725,6 +1726,7 @@ $('#kSave').onclick = async () => { const b=$('#kSave'); b.disabled=true; const 
 $('#kIn').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#kSave').click(); });
 $('#kDel').onclick = () => { if(!confirm('Remover a sua chave deste navegador? As buscas voltam para a cota compartilhada.')) return;
   LS.set('ytKey',''); renderAjustes(); renderQuota(); renderAuth(); toast('Chave removida'); };
+$('#sUmbraOut').onclick = () => { window.UmbraAcesso && window.UmbraAcesso.sair(); };
 $('#sLogin').onclick = () => login().then(()=>{ renderAuth(); toast('Conectado.'); }).catch(e=>toast(e.message,5000));
 $('#sWipe').onclick = () => {
   if(!confirm('Apagar todos os dados do Sorge neste navegador: alvos, matriz, modelagens, varreduras, cache e a sua chave? Isso não tem volta.')) return;
