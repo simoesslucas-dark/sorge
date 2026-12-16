@@ -276,6 +276,12 @@ body.busy .o .lid,.loading .o .lid{animation:none}
 .insight{margin-top:18px;display:grid;gap:10px}
 .insight div{border-left:3px solid var(--red);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;font-size:14.5px}
 .legend{margin-top:14px;font-size:13px;color:var(--mut);display:grid;gap:4px}
+.unote{font-size:12px;color:var(--mut);font-style:italic;margin-top:8px}
+.unote::before{content:"ⓘ ";font-style:normal}
+footer .legal{display:flex;gap:6px 14px;flex-wrap:wrap}
+footer .legal a{color:var(--mut2);text-decoration:underline;text-underline-offset:2px}
+footer .legal a:hover{color:var(--ink)}
+.alvo.purged img{opacity:.25}
 .progress{height:4px;border-radius:99px;background:#1f1f1f;overflow:hidden;margin-top:14px}
 .progress i{display:block;height:100%;background:var(--red);box-shadow:0 0 10px var(--red);transition:width .3s}
 
@@ -442,7 +448,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
 <section class="view wrap hide" id="v-dossie">
   <div class="kicker">Dossiê do alvo</div>
   <h1 class="h1">Tudo sobre um canal,<br>numa ficha só.</h1>
-  <p class="lead">Cole o link, o @ ou o ID do canal, ou abra um dossiê direto da Caçada. Custa cerca de 3 unidades de cota.</p>
+  <p class="lead">Cole o link, o @ ou o ID do canal, ou abra um dossiê direto da Caçada. Com o link, o @ ou o ID, não gasta busca: só cerca de 3 unidades de cota.</p>
   <div class="panel" style="margin-top:24px">
     <div class="form">
       <div class="f c12" style="grid-column:span 9"><label for="dIn">Canal</label><input class="in" id="dIn" placeholder="https://www.youtube.com/@canal  ·  @canal  ·  UC…" autocomplete="off" spellcheck="false"></div>
@@ -456,7 +462,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
 <section class="view wrap hide" id="v-viabilidade">
   <div class="kicker">Estudo de viabilidade</div>
   <h1 class="h1">Esse nicho vale um canal?<br>Compare línguas lado a lado.</h1>
-  <p class="lead">O Sorge faz uma caçada por língua e dá uma nota de 0 a 100 juntando demanda, espaço para canais pequenos, canais novos crescendo, concorrência e RPM estimado. Cada língua custa cerca de 102 unidades de cota.</p>
+  <p class="lead">O Sorge faz uma caçada por língua e dá uma nota de 0 a 100 juntando demanda, espaço para canais pequenos, canais novos crescendo, concorrência e RPM estimado. Cada língua faz 1 busca no YouTube.</p>
   <div class="panel" style="margin-top:24px">
     <div class="form">
       <div class="f c4"><label for="vNiche">Nicho</label><select class="in" id="vNiche"></select></div>
@@ -476,7 +482,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
 <section class="view wrap hide" id="v-arquivo">
   <div class="kicker">Arquivo</div>
   <h1 class="h1">A matriz e os alvos<br>que você guardou.</h1>
-  <p class="lead">Tudo fica salvo só neste navegador. A matriz nicho × língua mostra onde apostar; os alvos, ordenados pela nota, mostram quais canais modelar primeiro.</p>
+  <p class="lead">Tudo fica salvo só neste navegador, e os dados que vêm do YouTube são apagados em até 30 dias (abrir o dossiê de um alvo atualiza os dados dele). A matriz nicho × língua mostra onde apostar; os alvos, ordenados pela nota, mostram quais canais modelar primeiro.</p>
   <h2 class="h2">Matriz nicho × língua <span class="count" id="mCount"></span><span style="flex:1"></span><button class="btn sm" id="mCsv">Copiar CSV</button><button class="btn sm" id="mClear">Limpar</button></h2>
   <div id="mOut"></div>
   <h2 class="h2">Alvos <span class="count" id="aCount"></span></h2>
@@ -528,7 +534,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
 </section>
 </main>
 
-<footer><div class="wrap"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Sorge · inteligência de canais · <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span></span><span>Só lê dados públicos do YouTube. Seus dados ficam neste navegador.</span></div></footer>
+<footer><div class="wrap"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Sorge · inteligência de canais · <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span></span><span>Só lê dados públicos do YouTube. Seus dados ficam neste navegador, e o que vem do YouTube é apagado em até 30 dias.</span><span class="legal"><a href="https://umbradark.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a><a href="https://umbradark.com.br/termos.html" target="_blank" rel="noopener">Termos da Umbra</a><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Termos do YouTube</a></span></div></footer>
 <dialog class="welcome" id="welcome" aria-labelledby="wTitle">
   <span class="umbra-by"><svg class="umbra-mark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="#ff2a3d"/><circle cx="112" cy="92" r="80" fill="#07060b"/><circle cx="98" cy="98" r="9" fill="#ff2a3d"/><circle cx="130" cy="98" r="9" fill="#ff2a3d"/></svg><span>da Umbra<b>.</b></span></span>
   <h2 id="wTitle" tabindex="-1" autofocus style="outline:none">Bem-vindo ao Sorge<b>.</b></h2>
@@ -647,12 +653,24 @@ const quotaDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'America/
 // com chave própria a conta é da cota da pessoa; sem chave, é o quanto ela gastou da cota compartilhada
 const ytKey = () => String(LS.get('ytKey','')||'').trim();
 const qKey = () => ytKey() ? 'quotaK' : 'quota';
-function quotaUsed(){ const q=LS.get(qKey(),{}); return q.d===quotaDay()?q.u:0; }
-function addQuota(u){ LS.set(qKey(),{d:quotaDay(),u:quotaUsed()+u}); renderQuota(); }
+// projeto da Umbra: search.list custa 1 unidade e tem um limite próprio de 100 chamadas por dia para o app inteiro
+// (todos os usuários juntos). Com chave própria, vale a regra padrão do Google: 100 unidades por busca.
+const SEARCH_LIMIT = 100;
+const sCost = () => ytKey() ? 100 : 1;
+function quotaGet(){ const q=LS.get(qKey(),{}); return q.d===quotaDay() ? q : {d:quotaDay(), u:0, s:0}; }
+function quotaUsed(){ return quotaGet().u||0; }
+function searchesUsed(){ return quotaGet().s||0; }
+function addQuota(u, n=0){ const q=quotaGet(); LS.set(qKey(),{d:q.d, u:(q.u||0)+u, s:(q.s||0)+n}); renderQuota(); }
+// custo de uma operação: n buscas (search.list) + outras unidades (videos, channels…)
+function costTxt(n, other=0){
+  const u = n*sCost()+other;
+  if(ytKey()) return `≈ ${fmtInt(u)} ${u===1?'unidade':'unidades'} de cota`;
+  return `${fmtInt(n)} ${n===1?'busca':'buscas'} (de ${SEARCH_LIMIT} por dia para o app inteiro) · ≈ ${fmtInt(u)} ${u===1?'unidade':'unidades'}`;
+}
 function renderQuota(){
   const q = $('#quota');
   if(ytKey()){ q.innerHTML = `sua cota hoje <b>${fmtInt(quotaUsed())}</b> / 10.000`; q.title = 'Cota diária da sua chave da API do YouTube. Volta por volta das 5h (Brasília).'; }
-  else { q.innerHTML = `cota compartilhada · você usou <b>${fmtInt(quotaUsed())}</b>`; q.title = 'Sem chave própria, as buscas saem de uma cota única dividida entre todos os usuários. Cadastre a sua chave em Ajustes.'; }
+  else { q.innerHTML = `buscas hoje <b>${fmtInt(searchesUsed())}</b> / ${SEARCH_LIMIT} · <b>${fmtInt(quotaUsed())}</b> unid.`; q.title = `Contagem deste navegador. O limite de ${SEARCH_LIMIT} buscas por dia vale para o app inteiro, somando todos os usuários, e volta por volta das 5h (Brasília). Abrir um dossiê pelo link do canal não gasta busca.`; }
 }
 
 /* ================= LOGIN GOOGLE (só leitura) ================= */
@@ -687,7 +705,7 @@ function renderAuth(){
   if(auth && auth.exp>Date.now()){ b.className='btn sm'; b.innerHTML='<span class="dot"></span> Conectado'; b.title='Clique para sair'; }
   else { b.className='btn white sm'; b.textContent='Entrar com Google'; b.title=''; }
   b.classList.toggle('hide', k);
-  if(radarReady) syncRadarLangs();
+  if(radarReady){ syncRadarLangs(); hCostTxt(); try{ vCost(); }catch{} }
 }
 $('#authBtn').onclick = () => (auth && auth.exp>Date.now()) ? logout() : login().then(()=>toast('Conectado. Pode caçar.')).catch(e=>toast(e.message,5000));
 // com chave própria não precisa de login: as buscas públicas usam a chave
@@ -705,6 +723,7 @@ function ytError(status, j, withKey){
   if(/quotaExceeded|dailyLimitExceeded/.test(reason)) return withKey
     ? fail('A cota diária da sua chave acabou (10.000 unidades). Ela volta por volta das 5h, horário de Brasília. O que já está no cache continua aparecendo.')
     : fail('A cota compartilhada do Sorge acabou por hoje. Ela volta por volta das 5h, horário de Brasília. Para continuar agora, cadastre a sua chave grátis em Ajustes.', 'ajustes');
+  if(!withKey && /search/i.test(txt) && (/quota|limit|exhaust/i.test(txt) || status===429)) return fail(`O limite de ${SEARCH_LIMIT} buscas por dia do Sorge, somando todos os usuários, acabou. Ele volta por volta das 5h, horário de Brasília. Até lá, dá para abrir dossiês pelo link ou @ do canal, que não usam busca.`);
   if(/rateLimitExceeded/.test(reason)) return fail('O YouTube pediu uma pausa: muitas buscas em pouco tempo. Espere um minuto e tente de novo.');
   if(withKey){
     if(/keyInvalid|API_KEY_INVALID|API key not valid|keyExpired|API_KEY_EXPIRED/i.test(txt)) return fail('A sua chave da API do YouTube não é válida. Confira em Ajustes se ela foi copiada inteira.', 'ajustes');
@@ -725,7 +744,7 @@ async function api(path, params, cost){
     if(r.status===401 && !key){ auth=null; try{ sessionStorage.removeItem('sorge.auth'); }catch{} renderAuth(); throw fail('O login expirou. Clique em "Entrar com Google" e tente de novo.'); }
     throw ytError(r.status, j, !!key);
   }
-  addQuota(cost);
+  addQuota(cost, path==='search' ? 1 : 0);
   return j;
 }
 // testa uma chave sem salvar (1 unidade, um vídeo público fixo)
@@ -762,7 +781,7 @@ async function hunt({q, country, days, dur}){
   const p = {part:'snippet', type:'video', q, maxResults:50, order:'viewCount', regionCode:cc.region, relevanceLanguage:cc.lang};
   if(+days) p.publishedAfter = new Date(Date.now()-days*864e5).toISOString().replace(/\.\d+Z$/,'Z');
   if(dur!=='any') p.videoDuration = dur;
-  const s = await api('search', p, 100);
+  const s = await api('search', p, sCost());
   const ids = (s.items||[]).map(i=>i.id?.videoId).filter(Boolean);
   if(!ids.length) { const out={videos:[],at:Date.now(),q,country,days,dur}; cachePut(key,out); return out; }
   const v = await api('videos', {part:'snippet,statistics,contentDetails', id:ids.join(',')}, 1);
@@ -811,7 +830,8 @@ $('#hQ').addEventListener('input', ()=>{ qTouched = true; });
 $('#hNiche').onchange = () => { qTouched=false; fillQ(true); if($('#hNiche').value==='custom'){ $('#hQ').value=''; $('#hQ').focus(); } };
 $('#hCountry').onchange = () => fillQ(false);
 $$('#hDur button').forEach(b=>b.onclick=()=>{ hDur=b.dataset.d; $$('#hDur button').forEach(x=>x.classList.toggle('on',x===b)); });
-$('#hCost').textContent = '≈ 102 unidades de cota por caçada · resultados ficam guardados por 24 h';
+const hCostTxt = () => { $('#hCost').textContent = `${costTxt(1,2)} por caçada · resultados ficam guardados por 24 h`; };
+hCostTxt();
 $('#hQ').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#huntBtn').click(); });
 
 let lastHunt = null, huntSort = 'mult', huntMax = 0, huntNew = false;
@@ -954,7 +974,7 @@ const rKey = (code, n) => ['h', n.q[C[code].lang], code, rDays, 'any'].join('|')
 function rCost(){
   const jobs = [...rSel].flatMap(c=>RADAR_NICHES.map(n=>rKey(c,n)));
   const todo = jobs.filter(k=>!cacheGet(k)).length;
-  $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'línguas':'língua'} · ≈ ${fmtInt(todo*102)} unidades de cota${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos uma língua';
+  $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'línguas':'língua'} · ${costTxt(todo, todo*2)}${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos uma língua';
 }
 // cota compartilhada: uma língua por vez (fica a primeira marcada)
 function syncRadarLangs(){
@@ -985,8 +1005,9 @@ $('#rBtn').onclick = async () => {
   if(!codes.length){ toast('Escolha pelo menos uma língua'); return; }
   if(!ytKey() && codes.length>1){ toast('Na cota compartilhada, o Radar varre uma língua por vez. Deixe só uma marcada, ou cadastre a sua chave em Ajustes.', 6000); return; }
   const jobs = codes.flatMap(code=>RADAR_NICHES.map(n=>({code, n})));
-  const need = jobs.filter(j=>!cacheGet(rKey(j.code,j.n))).length*102;
+  const todoN = jobs.filter(j=>!cacheGet(rKey(j.code,j.n))).length, need = todoN*(sCost()+2);
   if(ytKey() && need > 10000-quotaUsed() && !confirm(`A varredura usa cerca de ${fmtInt(need)} unidades e a cota de hoje pode não bastar. O Sorge mostra o que conseguir buscar. Continuar?`)) return;
+  if(!ytKey() && todoN && !confirm(`A varredura faz ${todoN} buscas no YouTube. O Sorge tem ${SEARCH_LIMIT} buscas por dia para todos os usuários juntos, e este navegador já usou ${searchesUsed()} hoje. Continuar?`)) return;
   const btn=$('#rBtn'); btn.disabled=true; busy(true);
   const rows=[], vids=[]; let fail=null;
   try{
@@ -1025,7 +1046,7 @@ const isLocked = () => !ytKey();
 const lockNote = (n, what) => n>0 ? `<div class="lock"><p><b>Mais ${n} ${what} borrados.</b> Na cota compartilhada, o Radar mostra só o 1º lugar. Com a sua chave grátis do YouTube você vê a lista inteira.</p><a class="btn sm red" href="#ajustes">Cadastrar minha chave →</a></div>` : '';
 function renderRadar(){
   const r = LS.get('radar', null);
-  if(!r){ $('#rOut').innerHTML = `<div class="empty" style="margin-top:26px"><b>Nenhuma varredura ainda.</b><br>Escolha as línguas e clique em “Varrer todos os nichos”. Só com o inglês, gasta cerca de ${fmtInt(RADAR_NICHES.length*102)} unidades (de 10.000 por dia), e o resultado fica guardado.</div>`; return; }
+  if(!r){ $('#rOut').innerHTML = `<div class="empty" style="margin-top:26px"><b>Nenhuma varredura ainda.</b><br>Escolha as línguas e clique em “Varrer todos os nichos”. Uma língua usa ${costTxt(RADAR_NICHES.length, RADAR_NICHES.length*2)}, e o resultado fica guardado.</div>`; return; }
   const rows = [...r.rows].sort((a,b)=>b.score-a.score);
   const L = isLocked(), lk = i => L && i>0;
   const trow = (v,i) => `<div class="tr${lk(i)?' locked':''}"${lk(i)?' inert aria-hidden="true"':''}>
@@ -1041,6 +1062,7 @@ function renderRadar(){
     <h2 class="h2">Top 10 canais <span class="count">${r.codes.map(c=>C[c].flag).join(' ')} · ${r.days==='30'?'últimos 30 dias':r.days==='90'?'últimos 3 meses':'últimos 6 meses'} · ${new Date(r.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></h2>
     <div class="toplist">${r.topCh.map(trow).join('')}</div>
     ${L?lockNote(r.topCh.length-1,'canais do top 10'):''}
+    <p class="unote">Força: nota calculada pela Umbra, não fornecida pelo YouTube.</p>
     <p class="legend" style="margin-top:12px"><span><b>Força</b> (0 a 100): quanto o melhor vídeo passou do tamanho do canal 45% · canal novo 25% · canal pequeno 15% · tamanho do vídeo 15%. No dossiê, verifique se o canal já foi modelado.</span></p>
     <h2 class="h2">Estreantes <span class="count">canais com o 1º vídeo recente que já estão performando</span></h2>
     <div id="rNew"></div>
@@ -1049,6 +1071,7 @@ function renderRadar(){
       ${rows.map((x,i)=>{ const [c,t]=verdict(x.score); return `<tr class="click${lk(i)?' locked':''}" data-n="${x.niche}" data-c="${x.code}"${lk(i)?' inert aria-hidden="true"':''}><td><b style="font-weight:600">${esc(x.name)}</b></td><td>${C[x.code].flag} ${esc(C[x.code].name)}</td><td>${scoreBar(x.score)}</td><td><span class="tag ${c}">${t}</span></td>
         <td class="num">${fmt(x.med)}</td><td class="num">${x.small} <span class="mut">/ ${x.n}</span></td><td class="num">${x.fresh} <span class="mut">/ ${x.chans}</span></td><td class="num">${usd(x.rpm[0])}–${x.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td></tr>`; }).join('')}
     </tbody></table></div>
+    <p class="unote">Nota e veredito: nota calculada pela Umbra, não fornecida pelo YouTube.</p>
     ${L?lockNote(rows.length-1,'nichos'):''}
     <h2 class="h2">Vídeos que mais explodiram</h2>
     <div class="grid">${r.topVid.map((v,i)=>lk(i)?`<div class="locked" inert aria-hidden="true">${vidCard(v)}</div>`:vidCard(v)).join('')}</div>
@@ -1114,7 +1137,7 @@ async function loadDossier(ref){
   if(id){ ch = (await api('channels',{part,id},1)).items?.[0]; }
   else if(ref.handle){ ch = (await api('channels',{part,forHandle:ref.handle},1)).items?.[0]; }
   if(!ch && (ref.search || ref.handle)){
-    const s = await api('search',{part:'snippet',type:'channel',q:ref.search||ref.handle.slice(1),maxResults:1},100);
+    const s = await api('search',{part:'snippet',type:'channel',q:ref.search||ref.handle.slice(1),maxResults:1},sCost());
     id = s.items?.[0]?.id?.channelId; if(id) ch = (await api('channels',{part,id},1)).items?.[0];
   }
   if(!ch) throw new Error('Não achei esse canal. Confira o link ou o @.');
@@ -1161,6 +1184,7 @@ async function runDossier(){
     if(!cacheGet('d|'+JSON.stringify(ref))) await ensureAuth();
     busy(true); $('#dOut').innerHTML = loading('Montando o dossiê…');
     curDossier = await loadDossier(ref);
+    refreshAlvo(curDossier);
     renderDossier();
   }catch(e){ $('#dOut').innerHTML = errBox(e); }
   finally{ busy(false); }
@@ -1204,6 +1228,7 @@ function renderDossier(){
         <div class="stat"><div class="k">Duração típica</div><div class="v">${s.avgDur?durLabel(Math.round(s.avgDur)):'—'}</div><div class="s">${Math.round(s.shortsShare*100)}% Shorts nos recentes</div></div>
       </div>
       <div class="verdict" id="dVerdict"></div>
+      <p class="unote">Nota do alvo, desempenho, ineditismo e localização: nota calculada pela Umbra, não fornecida pelo YouTube.</p>
       <div class="locbox" id="dLoc"></div>
       <div class="signals">${sig(sigAge,'Idade')}${sig(sigReach,'Alcance')}${sig(sigPace,'Ritmo (90 dias)')}</div>
       <div><div class="sect"><span>Views dos últimos vídeos longos</span></div>${barChart(s.longs, s.med)}</div>
@@ -1223,7 +1248,7 @@ function renderDossier(){
   renderModel(d, s);
   $('#dSave').onclick = () => {
     const al = LS.get('alvos',{});
-    al[d.id] = { ...(al[d.id]||{}), id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), loc:locScore(d,s).score, notes:$('#dNotes').value.trim(), saved:Date.now() };
+    al[d.id] = { ...(al[d.id]||{}), id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), loc:locScore(d,s).score, notes:$('#dNotes').value.trim(), saved:Date.now(), ytAt:d.at||Date.now(), purged:undefined };
     LS.set('alvos',al); toast('Alvo salvo no Arquivo'); renderDossier();
   };
 }
@@ -1292,6 +1317,7 @@ function renderLoc(d, s){
     <div class="hd"><b>Localização para o Brasil</b><span class="tag ${c==='good'?'ok':c==='warn'?'mid':'hot'}">${t}</span>${L.ov?'<span class="mut" style="font-size:12px">ajustado por você</span>':''}</div>
     <div class="path">Caminho: <b>${path}.</b> ${expl}</div>
     <ul>${L.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+    <p class="unote" style="margin:0 0 8px">Localização: nota calculada pela Umbra, não fornecida pelo YouTube.</p>
     <div class="ov"><span>Discorda? Ajuste:</span><div class="seg" id="locSeg">${[['','Automático'],['f','Fácil'],['m','Média'],['d','Difícil']].map(([k,tx])=>`<button data-k="${k}" class="${(L.ov||'')===k?'on':''}">${tx}${k===''?` (${locLabel(L.auto)[1].toLowerCase()})`:''}</button>`).join('')}</div></div>`;
   $$('#locSeg button').forEach(b=>b.onclick=()=>{
     const all = LS.get('local',{}); if(b.dataset.k) all[d.id]=b.dataset.k; else delete all[d.id]; LS.set('local', all);
@@ -1429,7 +1455,7 @@ function renderModel(d, s){
     <div class="f" style="margin-top:14px"><label>Línguas para verificar · canal original em ${esc(LANGS[src]?.[0]||src)}</label>
       <div class="chips" id="mdLangs">${Object.entries(LANGS).map(([k,[n,f]])=>`<span class="chip${sel.includes(k)?' on':''}" data-l="${k}" role="checkbox" aria-checked="${sel.includes(k)}" tabindex="0">${f} ${n}${k===src?' (mesma língua)':''}</span>`).join('')}</div></div>
     <div class="formfoot"><span class="mut grow" id="mdCost"></span><button class="btn outline-red" id="mdPrep">Preparar buscas <span class="arr">→</span></button></div></div>`;
-  const cost = () => { const n=$$('#mdLangs .chip.on').length; $('#mdCost').textContent = n ? `${n} ${n>1?'línguas':'língua'} · ≈ ${fmtInt(n*102)} unidades de cota` : 'Escolha pelo menos uma língua'; };
+  const cost = () => { const n=$$('#mdLangs .chip.on').length; $('#mdCost').textContent = n ? `${n} ${n>1?'línguas':'língua'} · ${costTxt(n, n*2)}` : 'Escolha pelo menos uma língua'; };
   $$('#mdLangs .chip').forEach(ch=>{ const tog=()=>{ ch.classList.toggle('on'); ch.setAttribute('aria-checked', ch.classList.contains('on')); LS.set('mdLangs', $$('#mdLangs .chip.on').map(c=>c.dataset.l)); cost(); };
     ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
   cost();
@@ -1456,7 +1482,7 @@ function modelPlanUI(p){
     <p>Confira as buscas. Cada uma usa os títulos dos 2 vídeos que mais explodiram, traduzidos. Pode corrigir qualquer tradução antes de verificar.</p>
     ${p.auto?'':`<div class="tip">Algumas buscas não foram traduzidas (marcadas com “não traduzido”). Troque pelo título na língua da linha; o Google Tradutor resolve em segundos.</div>`}
     <div class="rows">${p.rows.map((r,i)=>`<div class="row"><div class="l">${LANGS[r.L][1]} ${LANGS[r.L][0]}${r.ok===false?' <span class="tag mid" style="font-size:10.5px;padding:2px 7px">não traduzido</span>':''}</div><input class="in" data-i="${i}" value="${esc(r.q)}" spellcheck="false"></div>`).join('')}</div>
-    <div class="formfoot"><button class="btn sm" id="mdBack">Voltar</button><span class="mut grow">≈ ${fmtInt(p.rows.length*102)} unidades de cota</span><button class="btn red" id="mdRun">Verificar modelagens <span class="arr">→</span></button></div></div>`;
+    <div class="formfoot"><button class="btn sm" id="mdBack">Voltar</button><span class="mut grow">${costTxt(p.rows.length, p.rows.length*2)}</span><button class="btn red" id="mdRun">Verificar modelagens <span class="arr">→</span></button></div></div>`;
 }
 function bindModelPlan(d, s){
   $$('#mdBox input[data-i]').forEach(inp=>inp.oninput=()=>{ const r=mdPlan.rows[+inp.dataset.i]; r.q=inp.value; r.edited=true; });
@@ -1482,7 +1508,7 @@ async function checkModel(d, plan, onStep){
     const q = r.q.trim(); if(!q) continue;
     // sem limite de data: assim aparecem também os canais que chegaram ANTES (o analisado pode ser a cópia)
     const p = {part:'snippet', type:'video', q, maxResults:50, relevanceLanguage:r.L, order:'relevance'};
-    const sr = await api('search', p, 100);
+    const sr = await api('search', p, sCost());
     const ids = (sr.items||[]).map(x=>x.id?.videoId).filter(Boolean);
     if(!ids.length) continue;
     const vr = await api('videos', {part:'snippet,statistics,contentDetails', id:ids.join(',')}, 1);
@@ -1548,6 +1574,7 @@ function modelResult(md){
   const pre = md.precursors||[], top = md.topic||[];
   return `<div class="md">
     <div class="mdsum"><span class="big" style="color:${ic==='good'?'var(--ok)':ic==='warn'?'var(--amber)':'var(--red2)'}">${md.likely.length ? `Modelado ${md.likely.length} ${md.likely.length===1?'vez':'vezes'}` : 'Nenhuma modelagem encontrada'}</span><span class="mut">Ineditismo ${md.inedit}/100 · ${il}</span></div>
+    <p class="unote" style="margin:0 0 8px">Ineditismo e semelhança: nota calculada pela Umbra, não fornecida pelo YouTube.</p>
     <div class="langs">${md.langs.map(L=>{ const n=md.byLang[L]||0; return `<span class="lg ${n?'hit':'ok'}">${LANGS[L][1]} ${LANGS[L][0]}: ${n?n+(n>1?' cópias':' cópia'):'livre'}</span>`; }).join('')}</div>
     ${pre.length?`<div class="prewarn"><b>Atenção: este canal pode ser uma modelagem.</b> ${pre.length===1?'Um canal já tinha':`${pre.length} canais já tinham`} vídeos iguais <b>antes</b> dele (${esc(pre[0].title)}${pre.length>1?' e outros':''}). O formato tem mais concorrência do que parece, e o ineditismo já desconta isso.</div>`:''}
     ${md.likely.length?`<div class="clones">${md.likely.map(c=>cl(c,false)).join('')}</div>`:''}
@@ -1565,8 +1592,8 @@ function bindModelResult(d, s){
 /* ================= VIABILIDADE ================= */
 let vSel = new Set(LS.get('vCountries',['en','pt','es','de','fr','it']));
 $('#vCountries').innerHTML = COUNTRIES.map(c=>`<span class="chip${vSel.has(c.code)?' on':''}" data-c="${c.code}" role="checkbox" aria-checked="${vSel.has(c.code)}" tabindex="0">${c.flag} ${esc(c.name)}</span>`).join('');
-function vCost(){ const n=vSel.size, cached=[...vSel].filter(c=>cacheGet(vKey(c))).length, u=(n-cached)*102;
-  $('#vCost').textContent = n ? `${n} ${n>1?'línguas':'língua'} · ≈ ${fmtInt(u)} unidades de cota${cached?` (${cached} já no cache)`:''}` : 'Escolha pelo menos uma língua'; }
+function vCost(){ const n=vSel.size, cached=[...vSel].filter(c=>cacheGet(vKey(c))).length, t=n-cached;
+  $('#vCost').textContent = n ? `${n} ${n>1?'línguas':'língua'} · ${costTxt(t, t*2)}${cached?` (${cached} já no cache)`:''}` : 'Escolha pelo menos uma língua'; }
 $$('#vCountries .chip').forEach(ch=>{ const tog=()=>{ const c=ch.dataset.c; vSel.has(c)?vSel.delete(c):vSel.add(c); ch.classList.toggle('on'); ch.setAttribute('aria-checked',vSel.has(c)); LS.set('vCountries',[...vSel]); vCost(); };
   ch.onclick=tog; ch.onkeydown=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); tog(); } }; });
 $('#vNiche').value = LS.get('vNiche','terror');
@@ -1595,8 +1622,8 @@ $('#vBtn').onclick = async () => {
   if(niche.id==='custom' && !$('#vCustom').value.trim()){ toast('Escreva o termo do nicho'); $('#vCustom').focus(); return; }
   const codes = COUNTRIES.map(c=>c.code).filter(c=>vSel.has(c));
   if(!codes.length){ toast('Escolha pelo menos uma língua'); return; }
-  const need = codes.filter(c=>!cacheGet(vKey(c))).length*102;
-  if(need > 10000-quotaUsed() && !confirm(`Essa análise usa cerca de ${need} unidades e a cota de hoje pode não bastar. Continuar mesmo assim?`)) return;
+  const todoV = codes.filter(c=>!cacheGet(vKey(c))).length, need = todoV*(sCost()+2);
+  if(ytKey() && need > 10000-quotaUsed() && !confirm(`Essa análise usa cerca de ${need} unidades e a cota de hoje pode não bastar. Continuar mesmo assim?`)) return;
   const btn=$('#vBtn'); btn.disabled=true; busy(true);
   try{
     if(need) await ensureAuth();
@@ -1640,6 +1667,7 @@ function renderV(){
         <td class="num">${Math.round(r.st.bigShare*100)}%</td><td class="num">${usd(r.rpm[0])}–${r.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td><td class="mut">${esc(r.q)}</td></tr>`; }).join('')}</tbody>
     </table></div>
     <div class="insight">${insights(v).map(x=>`<div>${x}</div>`).join('')}</div>
+    <p class="unote">Nota e veredito: nota calculada pela Umbra, não fornecida pelo YouTube.</p>
     <div class="legend"><span><b>Como a nota é feita:</b> demanda 25% · pequenos explodindo 25% · RPM estimado 25% · canais novos 15% · poucos gigantes 10%.</span>
     <span>O RPM é uma <b>estimativa</b> de mercado (o YouTube não mostra o RPM dos outros). O RPM real de um canal só o dono vê, no YouTube Studio.</span></div>`;
   $$('#vOut tr.click').forEach(tr=>tr.onclick=()=>{
@@ -1669,15 +1697,19 @@ function renderArquivo(){
   $('#mOut').innerHTML = rows.length ? `<div class="tblwrap"><table class="tbl"><thead><tr>${th('niche','Nicho')}${th('country','Língua')}${th('score','Nota')}<th>Veredito</th>${th('med','Demanda')}${th('small','Pequenos expl.')}${th('fresh','Canais novos')}${th('rpm','RPM est.')}<th>Data</th><th></th></tr></thead><tbody>
     ${rows.map(r=>{ const [c,t]=verdict(r.score); return `<tr><td><b style="font-weight:600">${esc(r.niche)}</b></td><td>${C[r.code].flag} ${esc(C[r.code].name)}</td><td>${scoreBar(r.score)}</td><td><span class="tag ${c}">${t}</span></td>
       <td class="num">${fmt(r.med)}</td><td class="num">${r.small} <span class="mut">/ ${r.n}</span></td><td class="num">${r.fresh} <span class="mut">/ ${r.chans}</span></td><td class="num">${usd(r.rpm[0])}–${r.rpm[1].toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}</td>
-      <td class="mut">${new Date(r.at).toLocaleDateString('pt-BR')}</td><td><button class="btn sm" data-del="${esc(r.niche)}|${r.code}" title="Remover linha">✕</button></td></tr>`; }).join('')}</tbody></table></div>`
+      <td class="mut">${new Date(r.at).toLocaleDateString('pt-BR')}</td><td><button class="btn sm" data-del="${esc(r.niche)}|${r.code}" title="Remover linha">✕</button></td></tr>`; }).join('')}</tbody></table></div><p class="unote">Nota e veredito: nota calculada pela Umbra, não fornecida pelo YouTube. Cada linha é apagada 30 dias depois da análise.</p>`
     : `<div class="empty"><b>A matriz está vazia.</b><br>Faça uma análise na aba Viabilidade e clique em “Salvar na matriz”.</div>`;
   $$('#mOut th.sortable').forEach(t=>t.onclick=()=>{ const k=t.dataset.k; mSort = mSort.k===k ? {k, d:-mSort.d} : {k, d:k==='niche'||k==='country'?1:-1}; renderArquivo(); });
   $$('#mOut [data-del]').forEach(b=>b.onclick=()=>{ const [n,c]=b.dataset.del.split('|'); LS.set('matriz', LS.get('matriz',[]).filter(r=>!(r.niche===n && r.code===c))); renderArquivo(); });
-  $('#aOut').innerHTML = al.length ? `<div class="alvos">${al.map(a=>`<div class="alvo"><img src="${esc(a.avatar)}" alt="" referrerpolicy="no-referrer"><div>
-      <div class="n">${esc(a.title)}</div><div class="s">${fmt(a.subs)} inscritos · mediana ${fmt(a.med)}${a.created?` · ${ageLabel(a.created)}`:''}</div>
+  const purgedCard = a => `<div class="alvo purged"><img src="favicon-32.png" alt=""><div>
+      <div class="n">Canal salvo</div><div class="s">Os dados do YouTube deste alvo passaram de 30 dias e foram apagados. Abra o dossiê para atualizar.</div>
+      ${a.notes?`<div class="x">${esc(a.notes)}</div>`:''}
+      <div class="acts"><button class="btn sm outline-red" data-ch="${esc(a.id)}">Atualizar dossiê</button><button class="btn sm" data-rm="${esc(a.id)}">Remover</button></div></div></div>`;
+  $('#aOut').innerHTML = al.length ? `<div class="alvos">${al.map(a=>a.purged ? purgedCard(a) : `<div class="alvo"><img src="${esc(a.avatar)}" alt="" referrerpolicy="no-referrer"><div>
+      <div class="n">${esc(a.title)}</div><div class="s">${fmt(a.subs)} inscritos · mediana ${fmt(a.med)}${a.created?` · ${ageLabel(a.created)}`:''} · dados de ${new Date(a.ytAt||a.saved).toLocaleDateString('pt-BR')}</div>
       <div class="s" style="margin-top:4px;color:var(--mut2)">${a.nota!=null?`Nota <b style="color:var(--ink)">${a.nota}</b> · `:''}${a.loc!=null?`localização ${locLabel(a.loc)[1].toLowerCase()} · `:''}${a.mdx?(a.mdx.precursors?.length?`<span style="color:var(--amber)">pode ser cópia de ${a.mdx.precursors.length} ${a.mdx.precursors.length===1?'canal':'canais'}</span> · `:'')+(a.mdx.likely.length?`modelado ${a.mdx.likely.length}× (${Object.entries(a.mdx.byLang).map(([L,n])=>(LANGS[L]?LANGS[L][1]:L)+' '+n).join(' ')})`:'nenhuma modelagem encontrada'):'modelagens não verificadas'}</div>
       ${a.notes?`<div class="x">${esc(a.notes)}</div>`:''}
-      <div class="acts"><button class="btn sm" data-ch="${esc(a.id)}">Abrir dossiê</button><button class="btn sm" data-rm="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`
+      <div class="acts"><button class="btn sm" data-ch="${esc(a.id)}">Abrir dossiê</button><button class="btn sm" data-rm="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div><p class="unote">Notas: nota calculada pela Umbra, não fornecida pelo YouTube. Os dados do YouTube de cada alvo são apagados 30 dias depois da última atualização; abrir o dossiê atualiza.</p>`
     : `<div class="empty"><b>Nenhum alvo salvo.</b><br>Abra o dossiê de um canal e clique em “Salvar como alvo”.</div>`;
   $$('#aOut [data-rm]').forEach(b=>b.onclick=()=>{ if(!confirm('Remover este alvo do Arquivo?')) return; const al=LS.get('alvos',{}); delete al[b.dataset.rm]; LS.set('alvos',al); renderArquivo(); });
 }
@@ -1694,9 +1726,33 @@ $('#bkCopy').onclick = async () => { const b=JSON.stringify({sorge:1, matriz:LS.
 $('#bkLoad').onclick = () => {
   try{ const b=JSON.parse($('#bkTxt').value); if(!b || b.sorge!==1) throw 0;
     if(!confirm('Restaurar substitui a matriz e os alvos deste navegador. Continuar?')) return;
-    LS.set('matriz', Array.isArray(b.matriz)?b.matriz:[]); LS.set('alvos', b.alvos&&typeof b.alvos==='object'?b.alvos:{}); LS.set('modelagens', b.modelagens&&typeof b.modelagens==='object'?b.modelagens:{}); if(b.local&&typeof b.local==='object') LS.set('local', b.local); renderArquivo(); toast('Backup restaurado');
+    LS.set('matriz', Array.isArray(b.matriz)?b.matriz:[]); LS.set('alvos', b.alvos&&typeof b.alvos==='object'?b.alvos:{}); LS.set('modelagens', b.modelagens&&typeof b.modelagens==='object'?b.modelagens:{}); if(b.local&&typeof b.local==='object') LS.set('local', b.local); purgeOld(); renderArquivo(); toast('Backup restaurado');
   }catch{ toast('Esse texto não é um backup do Sorge'); }
 };
+
+/* ================= RETENÇÃO: dados do YouTube vivem no máximo 30 dias ================= */
+// Tudo o que veio da API do YouTube é apagado em até 30 dias, ou atualizado quando o canal é aberto de novo.
+// Fica só o que é seu: anotações dos alvos, ajustes de localização e preferências.
+const KEEP_MS = 30*864e5;
+function purgeOld(){
+  const now = Date.now(), old = t => !t || now - t > KEEP_MS;
+  const c = LS.get('cache',{}); let ch = false; for(const k in c) if(now - c[k].t >= CACHE_TTL){ delete c[k]; ch = true; } if(ch) LS.set('cache', c);
+  const f = LS.get('first',{}); ch = false; for(const k in f) if(now - f[k].t >= FIRST_TTL){ delete f[k]; ch = true; } if(ch) LS.set('first', f);
+  const r = LS.get('radar', null); if(r && old(r.at)) LS.set('radar', null);
+  const m = LS.get('matriz', []); const m2 = m.filter(x=>!old(x.at)); if(m2.length !== m.length) LS.set('matriz', m2);
+  const md = LS.get('modelagens',{}); ch = false; for(const k in md) if(old(md[k].at)){ delete md[k]; ch = true; } if(ch) LS.set('modelagens', md);
+  const al = LS.get('alvos',{}); ch = false;
+  for(const k in al){ const a = al[k]; if(!a.purged && old(a.ytAt || a.saved)){ al[k] = {id:a.id, notes:a.notes||'', saved:a.saved, purged:now}; ch = true; } else if(a.md && old(a.md.at)){ delete a.md; ch = true; } }
+  if(ch) LS.set('alvos', al);
+}
+// abrir o dossiê de um alvo atualiza os dados dele (e recomeça a contagem dos 30 dias)
+function refreshAlvo(d){
+  const al = LS.get('alvos',{}); const a = al[d.id]; if(!a) return;
+  const s = dossierStats(d);
+  al[d.id] = { ...a, purged:undefined, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), loc:locScore(d,s).score, ytAt:d.at||Date.now() };
+  LS.set('alvos', al);
+}
+purgeOld(); setInterval(purgeOld, 3600e3);
 
 /* ================= NAVEGAÇÃO ================= */
 const VIEWS = ['radar','cacada','dossie','viabilidade','arquivo','ajustes'];
