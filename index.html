@@ -388,7 +388,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
     <div class="flow"><span>Radar</span><span>Caçada</span><span>Dossiê</span><span>Modelagens</span><span>Canal novo</span></div>
   </div>
   <div class="panel" style="margin-top:24px">
-    <div class="f"><label>Línguas da varredura</label><div class="chips" id="rCountries"></div><p class="mut" id="rOneLang" style="font-size:13px;margin-top:2px">O Radar varre uma língua por vez: cada língua usa 13 das 100 buscas que o Sorge tem por dia, somando todos os usuários.</p></div>
+    <div class="f"><label>Línguas da varredura</label><div class="chips" id="rCountries"></div><p class="mut" id="rOneLang" style="font-size:13px;margin-top:2px">O Radar varre uma língua por vez: cada língua usa 13 das suas buscas do dia.</p></div>
     <div class="formfoot">
       <div class="seg" id="rDays" role="group" aria-label="Período"><button data-d="30">30 dias</button><button data-d="90">3 meses</button><button data-d="180">6 meses</button></div>
       <span class="mut grow" id="rCost"></span>
@@ -487,7 +487,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
   <div class="set">
     <div class="panel">
       <h2>Conta do Google</h2>
-      <p class="mut" style="font-size:14px">O login pede só leitura e serve para o Sorge consultar o YouTube em seu nome. O Sorge não publica nada e não usa dados privados dos seus canais. O Sorge tem 100 buscas por dia somando todos os usuários; abrir um dossiê pelo link do canal não gasta busca.</p>
+      <p class="mut" style="font-size:14px">O login pede só leitura e serve para o Sorge consultar o YouTube em seu nome. O Sorge não publica nada e não usa dados privados dos seus canais. Cada conta tem um limite de buscas por dia, que renova às 5h (Brasília); abrir um dossiê pelo link do canal não gasta busca.</p>
       <div class="formfoot"><button class="btn sm" id="sLogin" type="button">Entrar com Google</button><span class="mut" id="sLoginSt"></span></div>
     </div>
     <div class="panel">
@@ -617,29 +617,46 @@ const quotaDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'America/
 // todas as buscas usam o login do Google e o projeto da Umbra; chaves antigas guardadas são apagadas
 try{ localStorage.removeItem('sorge.ytKey'); localStorage.removeItem('sorge.quotaK'); }catch{}
 const qKey = () => 'quota';
-// projeto da Umbra: search.list custa 1 unidade e tem um limite próprio de 100 chamadas por dia para o app inteiro
-// (todos os usuários juntos).
-const SEARCH_LIMIT = 100;
-const sCost = () => 1;
+// ===== LIMITE DE BUSCAS POR CONTA: mude só este número =====
+// Buscas (search.list) por dia para cada conta do Google. Zera à meia-noite do Pacífico (5h em Brasília),
+// quando o YouTube renova a cota. Resultados que vêm do cache não contam.
+const BUSCAS_POR_CONTA = 100;
+const sCost = () => 1; // search.list custa 1 unidade no projeto da Umbra
 function quotaGet(){ const q=LS.get(qKey(),{}); return q.d===quotaDay() ? q : {d:quotaDay(), u:0, s:0}; }
 function quotaUsed(){ return quotaGet().u||0; }
-function searchesUsed(){ return quotaGet().s||0; }
-function addQuota(u, n=0){ const q=quotaGet(); LS.set(qKey(),{d:q.d, u:(q.u||0)+u, s:(q.s||0)+n}); renderQuota(); }
+// contagem por conta: a chave é um resumo (SHA-256) do e-mail, para não guardar o e-mail em si
+function buscasGet(){ const b=LS.get('buscas',{}); return b.d===quotaDay() ? b : {d:quotaDay(), n:{}}; }
+function searchesUsed(){ const id = auth?.acct || LS.get('acct',''); return id ? (buscasGet().n[id]||0) : 0; }
+const searchesLeft = () => Math.max(0, BUSCAS_POR_CONTA - searchesUsed());
+function addSearch(){ const id = auth?.acct || LS.get('acct','') || '?'; const b=buscasGet(); b.n[id]=(b.n[id]||0)+1; LS.set('buscas', b); }
+const leftTxt = () => `você tem ${fmtInt(searchesLeft())} de ${BUSCAS_POR_CONTA} buscas hoje`;
+function addQuota(u, n=0){ const q=quotaGet(); LS.set(qKey(),{d:q.d, u:(q.u||0)+u, s:(q.s||0)+n}); if(n) addSearch(); renderQuota(); }
 // custo de uma operação: n buscas (search.list) + outras unidades (videos, channels…)
 function costTxt(n, other=0){
   const u = n*sCost()+other;
-  return `${fmtInt(n)} ${n===1?'busca':'buscas'} (de ${SEARCH_LIMIT} por dia para o app inteiro) · ≈ ${fmtInt(u)} ${u===1?'unidade':'unidades'}`;
+  return `${fmtInt(n)} ${n===1?'busca':'buscas'} · ${leftTxt()}`;
 }
 function renderQuota(){
   const q = $('#quota');
-  { q.innerHTML = `buscas hoje <b>${fmtInt(searchesUsed())}</b> / ${SEARCH_LIMIT} · <b>${fmtInt(quotaUsed())}</b> unid.`; q.title = `Contagem deste navegador. O limite de ${SEARCH_LIMIT} buscas por dia vale para o app inteiro, somando todos os usuários, e volta por volta das 5h (Brasília). Abrir um dossiê pelo link do canal não gasta busca.`; }
+  q.innerHTML = `buscas hoje <b>${fmtInt(searchesLeft())}</b> de ${BUSCAS_POR_CONTA}`;
+  q.title = `Buscas que restam hoje para a sua conta do Google. Renovam às 5h (Brasília). Resultados que já estão salvos e dossiês abertos pelo link do canal não gastam busca.`;
+  try{ hCostTxt(); }catch{}
 }
 
 /* ================= LOGIN GOOGLE (só leitura) ================= */
-const SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
+// "email" serve só para contar as buscas de cada conta
+const SCOPE = 'https://www.googleapis.com/auth/youtube.readonly openid email';
+async function acctId(token){
+  const r = await ytFetch('https://www.googleapis.com/oauth2/v3/userinfo', {headers:{Authorization:'Bearer '+token}});
+  const j = await r.json().catch(()=>({}));
+  const email = String(j.email||'').trim().toLowerCase();
+  if(!r.ok || !email) throw fail('Não consegui confirmar a sua conta do Google. Saia e entre de novo, permitindo ver o seu e-mail.');
+  try{ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email)); return [...new Uint8Array(h)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  catch{ return email; }
+}
 const DEFAULT_CLIENT_ID = '414720783531-2t4klvmlfasjr9ap0175vhknnh2uu4dc.apps.googleusercontent.com'; // mesmo projeto do Cerebi; público, não é senha
 const clientId = () => { try{ return localStorage.getItem('cerebi.googleClientId') || DEFAULT_CLIENT_ID; }catch{ return DEFAULT_CLIENT_ID; } };
-let auth = null; try{ const a=JSON.parse(sessionStorage.getItem('sorge.auth')||'null'); if(a && a.exp>Date.now()) auth=a; }catch{}
+let auth = null; try{ const a=JSON.parse(sessionStorage.getItem('sorge.auth')||'null'); if(a && a.exp>Date.now() && a.acct) auth=a; }catch{}
 let gisP = null;
 function loadGis(){
   if(window.google?.accounts?.oauth2) return Promise.resolve();
@@ -649,10 +666,12 @@ function login(){
   return new Promise((res,rej)=>{
     if(!window.google?.accounts?.oauth2){ loadGis().catch(()=>{}); return rej(fail(navigator.onLine===false ? OFFLINE : 'O login do Google ainda está carregando. Espere alguns segundos e tente de novo.')); }
     const tc = google.accounts.oauth2.initTokenClient({ client_id:clientId(), scope:SCOPE,
-      callback: r => { if(r.error) return rej(new Error('O Google recusou: '+(r.error_description||r.error)));
-        auth = {token:r.access_token, exp:Date.now()+((+r.expires_in||3600)-90)*1000};
+      callback: async r => { if(r.error) return rej(new Error('O Google recusou: '+(r.error_description||r.error)));
+        let acct; try{ acct = await acctId(r.access_token); }catch(e){ return rej(e); }
+        auth = {token:r.access_token, exp:Date.now()+((+r.expires_in||3600)-90)*1000, acct};
+        LS.set('acct', acct);
         try{ sessionStorage.setItem('sorge.auth', JSON.stringify(auth)); }catch{}
-        renderAuth(); res(auth); },
+        renderAuth(); renderQuota(); res(auth); },
       error_callback: e => rej(new Error(e.type==='popup_closed'?'Login cancelado.':e.type==='popup_failed_to_open'?'O navegador bloqueou a janela de login. Libere pop-ups para este site.':'Falha no login: '+(e.message||e.type)))
     });
     tc.requestAccessToken();
@@ -678,8 +697,7 @@ async function ytFetch(u, o){
 }
 function ytError(status, j){
   const e = j.error || {}, reason = e.errors?.[0]?.reason || '', txt = reason+' '+(e.message||'')+' '+JSON.stringify(e.details||[]);
-  if(/search/i.test(txt) && (/quota|limit|exhaust/i.test(txt) || status===429)) return fail(`O limite de ${SEARCH_LIMIT} buscas por dia do Sorge, somando todos os usuários, acabou. Ele volta por volta das 5h, horário de Brasília. Até lá, dá para abrir dossiês pelo link ou @ do canal, que não usam busca.`);
-  if(/quotaExceeded|dailyLimitExceeded/.test(reason)) return fail('A cota diária do Sorge no YouTube acabou. Ela volta por volta das 5h, horário de Brasília. O que já está no cache continua aparecendo.');
+  if(/quotaExceeded|dailyLimitExceeded/.test(reason) || (/search/i.test(txt) && (/quota|limit|exhaust/i.test(txt) || status===429))) return fail('O limite diário de pesquisas da Umbra acabou. Renova às 5h. Os resultados já salvos continuam disponíveis.');
   if(/rateLimitExceeded/.test(reason)) return fail('O YouTube pediu uma pausa: muitas buscas em pouco tempo. Espere um minuto e tente de novo.');
   if(status>=500) return fail('O YouTube está instável agora. Tente de novo em alguns minutos.');
   return fail('O YouTube recusou a busca: '+(e.message || 'erro '+status));
@@ -687,6 +705,7 @@ function ytError(status, j){
 
 async function api(path, params, cost){
   const a = await ensureAuth();
+  if(path==='search' && searchesLeft()<=0) throw fail(`Você usou as ${BUSCAS_POR_CONTA} buscas de hoje da sua conta. Elas renovam às 5h (Brasília). Os resultados já salvos continuam disponíveis, e dossiês abertos pelo link do canal não gastam busca.`);
   const r = await ytFetch(YT+path+'?'+new URLSearchParams(params), {headers:{Authorization:'Bearer '+a.token}});
   const j = await r.json().catch(()=>({}));
   if(!r.ok){
@@ -772,7 +791,7 @@ $('#hQ').addEventListener('input', ()=>{ qTouched = true; });
 $('#hNiche').onchange = () => { qTouched=false; fillQ(true); if($('#hNiche').value==='custom'){ $('#hQ').value=''; $('#hQ').focus(); } };
 $('#hCountry').onchange = () => fillQ(false);
 $$('#hDur button').forEach(b=>b.onclick=()=>{ hDur=b.dataset.d; $$('#hDur button').forEach(x=>x.classList.toggle('on',x===b)); });
-const hCostTxt = () => { $('#hCost').textContent = `${costTxt(1,2)} por caçada · resultados ficam guardados por 24 h`; };
+const hCostTxt = () => { const el=$('#hCost'); if(el) el.textContent = `1 busca por caçada · ${leftTxt()} · resultados ficam guardados por 24 h`; };
 hCostTxt();
 $('#hQ').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#huntBtn').click(); });
 
@@ -918,7 +937,7 @@ function rCost(){
   const todo = jobs.filter(k=>!cacheGet(k)).length;
   $('#rCost').textContent = rSel.size ? `${RADAR_NICHES.length} nichos × ${rSel.size} ${rSel.size>1?'línguas':'língua'} · ${costTxt(todo, todo*2)}${todo<jobs.length?` (${jobs.length-todo} já no cache)`:''}` : 'Escolha pelo menos uma língua';
 }
-// limite de 100 buscas/dia do app: uma língua por vez (fica a primeira marcada)
+// limite de buscas por conta: uma língua por vez (fica a primeira marcada)
 function syncRadarLangs(){
   if(rSel.size>1){ const first = COUNTRIES.map(c=>c.code).find(c=>rSel.has(c)); rSel = new Set([first]); LS.set('rCountries',[...rSel]); }
   $$('#rCountries .chip').forEach(ch=>{ const on=rSel.has(ch.dataset.c); ch.classList.toggle('on',on); ch.setAttribute('aria-checked',on); });
@@ -946,7 +965,11 @@ $('#rBtn').onclick = async () => {
   if(codes.length>1){ toast('O Radar varre uma língua por vez. Deixe só uma marcada.', 6000); return; }
   const jobs = codes.flatMap(code=>RADAR_NICHES.map(n=>({code, n})));
   const todoN = jobs.filter(j=>!cacheGet(rKey(j.code,j.n))).length, need = todoN*(sCost()+2);
-  if(todoN && !confirm(`A varredura faz ${todoN} buscas no YouTube. O Sorge tem ${SEARCH_LIMIT} buscas por dia para todos os usuários juntos, e este navegador já usou ${searchesUsed()} hoje. Continuar?`)) return;
+  if(todoN){
+    await ensureAuth().catch(()=>{}); const left = searchesLeft();
+    if(!left){ toast(`Você usou as ${BUSCAS_POR_CONTA} buscas de hoje. Elas renovam às 5h (Brasília).`, 6000); return; }
+    if(todoN > left && !confirm(`A varredura usa ${todoN} buscas e você tem só ${left} hoje. O Sorge varre os nichos até acabar e mostra um resultado parcial. Continuar?`)) return;
+  }
   const btn=$('#rBtn'); btn.disabled=true; busy(true);
   const rows=[], vids=[]; let fail=null;
   try{
@@ -1554,7 +1577,7 @@ $('#vBtn').onclick = async () => {
   const codes = COUNTRIES.map(c=>c.code).filter(c=>vSel.has(c));
   if(!codes.length){ toast('Escolha pelo menos uma língua'); return; }
   const todoV = codes.filter(c=>!cacheGet(vKey(c))).length, need = todoV*(sCost()+2);
-  if(todoV && searchesUsed()+todoV > SEARCH_LIMIT && !confirm(`Essa análise faz ${todoV} buscas e este navegador já usou ${searchesUsed()} das ${SEARCH_LIMIT} buscas diárias do Sorge. Continuar mesmo assim?`)) return;
+  if(todoV && todoV > searchesLeft() && !confirm(`Essa análise usa ${todoV} buscas e você tem só ${searchesLeft()} hoje. Continuar mesmo assim?`)) return;
   const btn=$('#vBtn'); btn.disabled=true; busy(true);
   try{
     if(need) await ensureAuth();
