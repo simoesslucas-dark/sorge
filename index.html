@@ -45,6 +45,21 @@ nav.tabs a.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;hei
 .quota{font-family:var(--mono);font-size:12px;color:var(--mut);white-space:nowrap}
 .quota b{color:var(--mut2);font-weight:500}
 
+/* ---------- menu Umbra (igual nas quatro ferramentas) ---------- */
+.umenu{background:#07060b;border-bottom:1px solid #16111f;font-family:'Inter Tight',var(--sans);font-size:12.5px;letter-spacing:.01em}
+.umenu .wrap{display:flex;align-items:center;gap:4px;height:34px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.umenu .wrap::-webkit-scrollbar{display:none}
+.umenu .um{display:flex;align-items:center;gap:7px;color:#9a90aa;font-weight:600;letter-spacing:.14em;font-size:11px;margin-right:10px}
+.umenu .um i{width:11px;height:11px;border-radius:50%;background:#07060b;box-shadow:inset -3px 0 0 #ff2a3d,0 0 6px rgba(255,42,61,.45)}
+.umenu a{display:flex;align-items:center;gap:6px;height:100%;padding:0 10px;color:#9a90aa;transition:color .15s}
+.umenu a:hover{color:#ece6f3}
+.umenu a[aria-current]{color:#ece6f3}
+.umenu a[aria-current]::before{content:"";width:5px;height:5px;border-radius:50%;background:#ff2a3d;box-shadow:0 0 6px #ff2a3d}
+@media(max-width:520px){.umenu .um span{display:none}.umenu .um{margin-right:4px}.umenu a{padding:0 9px}}
+.btn.core{gap:9px}
+.vbtns{display:inline-flex;gap:8px;flex-wrap:wrap}
+.btn.core::before{content:"";width:12px;height:12px;border-radius:50%;background:#07060b;box-shadow:inset -3px 0 0 #ff2a3d,0 0 6px rgba(255,42,61,.5);flex:none}
+
 /* ---------- botões ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:9px 18px;font-weight:600;font-size:14.5px;cursor:pointer;border:1px solid var(--line2);background:transparent;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;white-space:nowrap}
 .btn:hover{border-color:#555}
@@ -356,6 +371,13 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
 <body>
 <script src="https://acesso.umbradark.com.br/umbra-acesso.js" data-ferramenta="sorge"></script>
 
+<nav class="umenu" aria-label="Ferramentas Umbra"><div class="wrap">
+  <span class="um"><i></i><span>UMBRA</span></span>
+  <a href="https://umbradark.com.br/criar/">Umbra Core</a>
+  <a href="https://umbradark.com.br/sorge/" aria-current="page">Sorge</a>
+  <a href="https://umbradark.com.br/minos/">Minos</a>
+  <a href="https://umbradark.com.br/cerebi/">Cerebi</a>
+</div></nav>
 <header class="top">
   <div class="wrap bar">
     <a class="logo" href="#radar" aria-label="Sorge">s<span class="o" data-o></span>rge</a>
@@ -843,10 +865,13 @@ function renderHunt(){
       <button class="btn sm ${huntNew?'red':'outline-red'}" id="newBtn" title="Só canais cujo 1º vídeo saiu há poucos dias e que já estão performando">Estreantes</button>
       <span class="grow"></span>
       <span class="mut mono" style="font-size:12px">${h.cached?'do cache · ':''}${new Date(h.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span>
+      ${coreBtn('hCore','sm')}
     </div>
     ${huntNew ? newBar('hNewBar') : ''}
     ${vs.length ? `<div class="grid">${vs.map(vidCard).join('')}</div>` : huntNew ? `<div class="empty"><b>Nenhum estreante performando aqui.</b><br>Aumente a janela de dias, baixe o mínimo de views por dia ou cace com “Últimos 30 dias”.</div>` : `<div class="empty"><b>Nenhum vídeo aqui.</b><br>Tente outro termo, um período maior ou tire o filtro de tamanho do canal.</div>`}`;
   if(huntNew) bindNewBar('hNewBar', renderHunt);
+  { const nn = N[$('#hNiche').value]; const nm = nn && nn.id!=='custom' && nn.q[cc.lang]===h.q ? nn.name : h.q;
+    $('#hCore').href = nicheCore(nm, h.days, [{code:h.country, q:h.q, st, videos:h.videos}], h.dur==='long'?'Só vídeos de 20 min+.':h.dur==='medium'?'Só vídeos de 4 a 20 min.':''); }
   $$('#fewTip [data-redur]').forEach(b=>b.onclick=()=>{
     hDur = b.dataset.redur; $$('#hDur button').forEach(x=>x.classList.toggle('on', x.dataset.d===hDur));
     $('#hCountry').value = h.country; $('#hDays').value = h.days; $('#hQ').value = h.q; qTouched = true;
@@ -1193,6 +1218,7 @@ function renderDossier(){
         <textarea class="in notes" id="dNotes" placeholder="Ex.: abre com pergunta, narração calma, thumbnail com rosto + seta vermelha, títulos com número…">${esc(saved?.notes||'')}</textarea></div>
       <div class="dfoot">
         <button class="btn ${saved?'':'red'}" id="dSave">${saved?'Atualizar no Arquivo':'Salvar como alvo'}</button>
+        ${coreBtn('dCore')}
         <span class="mut mono" style="font-size:12px">${d.cached?'do cache · ':''}${new Date(d.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span>
       </div>
     </div>
@@ -1200,11 +1226,75 @@ function renderDossier(){
   $('#dOut .dossier .grid')?.querySelectorAll('[data-ch]').forEach(a=>a.removeAttribute('data-ch'));
   renderVerdict(d, s);
   renderModel(d, s);
+  const dCore = $('#dCore'), setCore = () => { dCore.href = dossierCore(d, s, $('#dNotes').value.trim()); };
+  setCore(); dCore.addEventListener('click', setCore); dCore.addEventListener('pointerdown', setCore); dCore.addEventListener('focus', setCore);
   $('#dSave').onclick = () => {
     const al = LS.get('alvos',{});
     al[d.id] = { ...(al[d.id]||{}), id:d.id, title:d.title, handle:d.handle, avatar:d.avatar, subs:d.subs, created:d.created, country:d.country, med:s.med, reach:s.reach, perWeek:s.perWeek, desemp:desempenho(d,s), loc:locScore(d,s).score, notes:$('#dNotes').value.trim(), saved:Date.now(), ytAt:d.at||Date.now(), purged:undefined };
     LS.set('alvos',al); toast('Alvo salvo no Arquivo'); renderDossier();
   };
+}
+
+/* ================= UMBRA CORE · criar canal neste nicho ================= */
+// abre o Core já preenchido: #nicho=<base64url do JSON {texto, referencias, origem}>. Só usa o que já está na tela (nenhuma busca nova).
+const CORE_URL = 'https://umbradark.com.br/criar/';
+function b64url(str){ let bin=''; new TextEncoder().encode(str).forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function cutTxt(t, n){ const a=Array.from(t); if(a.length<=n) return t; return a.slice(0,n-1).join('').replace(/\s+\S*$/,'').trimEnd()+'…'; }
+function coreUrl(texto, refs){
+  const ids = [...new Set(refs)].filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id||'')).slice(0,10);
+  return CORE_URL+'#nicho='+b64url(JSON.stringify({texto:cutTxt(String(texto).trim(),3000), referencias:ids, origem:'sorge'}));
+}
+const coreBtn = (id, cls='') => `<a class="btn outline-red core ${cls}" id="${id}" href="${CORE_URL}" title="Abre o Umbra Core com o resumo deste nicho e os vídeos de referência">Criar canal neste nicho</a>`;
+const nfmt = n => n==null ? '—' : fmtInt(Math.round(n));
+const pct = x => Math.round((x||0)*100)+'%';
+const periodo = d => d==='365'?'último ano':d==='180'?'últimos 6 meses':d==='90'?'últimos 3 meses':d==='30'?'últimos 30 dias':d?`últimos ${d} dias`:'';
+// palavras que se repetem nos títulos que deram certo (fora palavras vazias)
+function commonWords(titles, k=8){
+  const cnt = {};
+  titles.forEach(t=>{ new Set((String(t).toLowerCase().match(/[\p{L}\p{N}']+/gu)||[]).filter(w=>w.length>=4 && !STOPN.has(deacc(w)))).forEach(w=>cnt[w]=(cnt[w]||0)+1); });
+  return Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,k).map(([w])=>w);
+}
+function dossierCore(d, s, notes){
+  const titles = d.vids.map(v=>v.title).join(' ');
+  const lang = LANGS[guessLang(titles)]?.[0];
+  const top = s.top.length ? s.top : [...s.longs].sort((a,b)=>b.views-a.views).slice(0,8);
+  const topDur = median(top.map(v=>v.sec));
+  const words = commonWords(top.map(v=>v.title));
+  const L = [];
+  L.push(`Nicho para modelar a partir do canal “${d.title}”${d.handle?` (${d.handle})`:''}, analisado no Sorge.`);
+  L.push(`Tema: ${d.topics.length?d.topics.slice(0,4).join(', '):'ver os títulos abaixo'}.${d.desc?` Descrição do canal: ${cutTxt(d.desc.replace(/\s+/g,' ').trim(),280)}`:''}`);
+  L.push(`Idioma: ${lang||'não identificado'}${d.country?` · país do canal: ${REGION[d.country]||d.country}`:''}. Para o novo canal: produzir em português.`);
+  L.push(`Público: quem já assiste a esse tipo de vídeo${lang?` em ${lang.toLowerCase()}`:''}. ${s.reach==null?'Inscritos ocultos.':s.reach>=1?`Cada vídeo longo passa do tamanho do canal (${fmtX(s.reach)} por inscrito): o algoritmo entrega para quem não é inscrito.`:`Alcance de ${fmtX(s.reach)} por inscrito.`}`);
+  L.push(`Números: ${nfmt(d.subs)} inscritos · ${nfmt(d.views)} visualizações no total · ${nfmt(d.videos)} vídeos · canal criado há ${d.created?ageLabel(d.created):'—'} · mediana de ${nfmt(s.med)} visualizações por vídeo longo · ${s.perWeek.toLocaleString('pt-BR',{maximumFractionDigits:1})} vídeos por semana nos últimos 90 dias.`);
+  L.push(`Formato e duração: vídeos longos com duração típica de ${s.avgDur?durLabel(Math.round(s.avgDur)):'—'}; ${pct(s.shortsShare)} de Shorts entre os recentes.`);
+  L.push(`O que os vídeos que deram certo têm em comum: os ${top.length} vídeos que mais passaram da mediana do canal${topDur?`, duração mediana de ${durLabel(Math.round(topDur))}`:''}${words.length?`; palavras que se repetem nos títulos: ${words.join(', ')}`:''}.`);
+  if(notes) L.push(`Anotações de quem analisou: ${cutTxt(notes.replace(/\s+/g,' '),500)}`);
+  if(top.length) L.push('Vídeos que mais furaram a bolha:\n'+top.map(v=>`- “${v.title}” · ${nfmt(v.views)} visualizações${v.rel?` · ${fmtX(v.rel)} a mediana`:''} · ${durLabel(v.sec)}`).join('\n'));
+  return coreUrl(L.join('\n'), [...top, ...[...s.longs].sort((a,b)=>b.views-a.views)].map(v=>v.id));
+}
+// nicho a partir de buscas (Viabilidade: várias línguas · Caçada: uma). rows: [{code, q, st, videos, score?}]
+function nicheCore(name, days, rows, extra){
+  const rs = [...rows].sort((a,b)=>(b.score??0)-(a.score??0));
+  const best = rs[0];
+  const all = rs.flatMap(r=>r.videos.map(v=>({...v, code:r.code})));
+  const good = all.filter(v=>v.mult!=null && v.mult>=3 && v.subs!=null && v.subs<100e3);
+  const base = good.length>=3 ? good : [...all].sort((a,b)=>(b.mult??0)-(a.mult??0)).slice(0,15);
+  const chans = Object.values(Object.fromEntries(base.map(v=>[v.channelId,v])));
+  const words = commonWords(base.map(v=>v.title));
+  const L = [];
+  L.push(`Nicho: ${name}. Analisado no Sorge (${periodo(days)}, vídeos sem Shorts).${extra?' '+extra:''}`);
+  L.push(`Tema: ${name}${best?.q?` (busca “${best.q}”)`:''}.`);
+  L.push(`Idioma${rs.length>1?'s analisados':''}: ${rs.map(r=>C[r.code].name).join(', ')}${rs.length>1&&best.score!=null?`. Melhor nota: ${C[best.code].name} (${best.score}, ${verdict(best.score)[1].toLowerCase()}; nota calculada pela Umbra)`:''}. Para o novo canal: produzir em português.`);
+  L.push(`Público: quem procura e assiste a “${best?.q||name}”${best?` em ${C[best.code].name.toLowerCase()}`:''}.`);
+  rs.forEach(r=>L.push(`Números em ${C[r.code].name.toLowerCase()}: mediana de ${nfmt(r.st.med)} visualizações nos ${r.st.n} vídeos do topo · ${r.st.small} vídeos de canais com menos de 100 mil inscritos e 3x ou mais · ${r.st.fresh} de ${r.st.chans} canais criados nos últimos 18 meses · ${pct(r.st.bigShare)} dos vídeos vindos de canais com 1 milhão+ · duração típica ${r.st.medDur?durLabel(Math.round(r.st.medDur)):'—'}${r.rpm?` · RPM estimado US$ ${r.rpm[0].toLocaleString('pt-BR',{maximumFractionDigits:1})}–${r.rpm[1].toLocaleString('pt-BR',{maximumFractionDigits:1})}`:''}.`));
+  const subsMed = median(chans.map(v=>v.subs).filter(x=>x!=null));
+  const ages = chans.filter(v=>v.chCreated).map(v=>ageMonths(v.chCreated));
+  L.push(`O que os canais que deram certo têm em comum (${good.length>=3?'canais pequenos com vídeos de 3x ou mais os inscritos':'vídeos com maior x'}): ${chans.length} canais, mediana de ${nfmt(subsMed)} inscritos${ages.length?`, idade mediana de ${ageLabel(new Date(Date.now()-median(ages)*30.44*864e5).toISOString())}`:''}, duração mediana de ${durLabel(Math.round(median(base.map(v=>v.sec))||0))}${words.length?`; palavras que se repetem nos títulos: ${words.join(', ')}`:''}.`);
+  const refs = [...base].sort((a,b)=>(b.mult??0)-(a.mult??0));
+  const more = [...all].sort((a,b)=>(b.mult??0)-(a.mult??0));
+  const list = [...new Map([...refs, ...more].map(v=>[v.id,v])).values()].slice(0,10);
+  if(list.length) L.push('Vídeos de referência:\n'+list.map(v=>`- “${v.title}” · ${nfmt(v.views)} visualizações · canal com ${nfmt(v.subs)} inscritos${v.chCreated?`, criado há ${ageLabel(v.chCreated)}`:''}${v.mult!=null?` · ${fmtX(v.mult)}`:''} · ${durLabel(v.sec)}`).join('\n'));
+  return coreUrl(L.join('\n'), list.map(v=>v.id));
 }
 
 /* ================= NOTA DO ALVO ================= */
@@ -1612,7 +1702,7 @@ function renderV(){
   const v=lastV; if(!v) return;
   const rs=[...v.rows].sort((a,b)=>b.score-a.score);
   $('#vOut').innerHTML = `
-    <h2 class="h2">${esc(v.nicheName)} <span class="count">${v.days==='365'?'último ano':v.days==='180'?'últimos 6 meses':'últimos 3 meses'} · vídeos sem Shorts</span><span style="flex:1"></span><button class="btn outline-red sm" id="vSave">Salvar na matriz</button></h2>
+    <h2 class="h2">${esc(v.nicheName)} <span class="count">${v.days==='365'?'último ano':v.days==='180'?'últimos 6 meses':'últimos 3 meses'} · vídeos sem Shorts</span><span style="flex:1"></span><span class="vbtns"><button class="btn outline-red sm" id="vSave">Salvar na matriz</button>${coreBtn('vCore','sm')}</span></h2>
     <div class="tblwrap"><table class="tbl">
       <thead><tr><th>Língua</th><th>Nota</th><th>Veredito</th><th title="Mediana de views dos 50 vídeos mais vistos do período">Demanda</th><th title="Vídeos de canais com menos de 100 mil inscritos e 3x ou mais">Pequenos explodindo</th><th title="Canais criados nos últimos 18 meses entre os do topo">Canais novos</th><th title="Vídeos do topo vindos de canais com 1 milhão+">Gigantes</th><th title="Estimativa média do público da língua × fator do nicho, vídeos longos">RPM est.</th><th>Termo</th></tr></thead>
       <tbody>${rs.map(r=>{ const [c,t]=verdict(r.score); return `<tr class="click" data-code="${r.code}">
@@ -1630,6 +1720,7 @@ function renderV(){
     if(v.niche!=='custom') $('#hNiche').value=v.niche;
     location.hash='#cacada';  renderHunt();
   });
+  $('#vCore').href = nicheCore(v.nicheName, v.days, v.rows.map(r=>({code:r.code, q:r.q, st:r.st, rpm:r.rpm, score:r.score, videos:r.hunt?.videos||[]})));
   $('#vSave').onclick = () => {
     const m = LS.get('matriz',[]);
     v.rows.forEach(r=>{ const i=m.findIndex(x=>x.niche===v.nicheName && x.code===r.code);
