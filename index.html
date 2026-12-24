@@ -337,6 +337,10 @@ footer a{color:var(--mut2)}footer a:hover{color:var(--ink)}
 @media(max-width:520px){.grid,.alvos{grid-template-columns:1fr}.view{padding-top:28px}.formfoot .btn.red{width:100%}.formfoot .grow{flex-basis:100%;order:2}.formfoot .btn.red{order:3}}
 /* ---------- boas-vindas e ajustes ---------- */
 .netbar .wrap{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.authbar{border-top:1px solid #1c1c1c;background:#0f0d14;font-size:13.5px}
+.authbar .wrap{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.authbar .spin{width:12px;height:12px;border-radius:50%;border:2px solid #3a3346;border-top-color:var(--red);animation:aspin .8s linear infinite;flex:none}
+@keyframes aspin{to{transform:rotate(360deg)}}
 .netbar{background:var(--redbg);border-bottom:1px solid rgba(255,42,61,.45);font-size:13.5px}
 .err .fix{color:var(--red2);text-decoration:underline;text-underline-offset:2px;margin-left:6px;white-space:nowrap}
 .set{display:grid;gap:18px;margin-top:26px}
@@ -394,6 +398,7 @@ dialog.welcome::backdrop{background:rgba(5,5,5,.82);backdrop-filter:blur(4px)}
       <button class="btn white sm" id="authBtn">Entrar com Google</button>
     </div>
   </div>
+  <div class="authbar hide" id="authBar" role="status" aria-live="polite"><div class="wrap"><span class="spin"></span><span id="authMsg">Abrindo o login do Google…</span><span style="flex:1"></span><button class="btn sm hide" id="authRetry">Tentar de novo</button><button class="btn sm" id="authCancel">Cancelar</button></div></div>
 </header>
 <div class="netbar hide" id="netBar" role="status"><div class="wrap"><b>Sem internet.</b> O que já está salvo continua aparecendo. Novas buscas voltam a funcionar quando a conexão voltar.</div></div>
 
@@ -684,8 +689,20 @@ function loadGis(){
   if(window.google?.accounts?.oauth2) return Promise.resolve();
   return gisP ||= new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.onload=res; s.onerror=()=>{ gisP=null; rej(); }; document.head.appendChild(s); });
 }
+let authWait = null; // login do Google em andamento: mostra a barra de espera, para nunca parecer que o clique não fez nada
+function authBar(on, msg){
+  $('#authBar').classList.toggle('hide', !on);
+  if(msg) $('#authMsg').textContent = msg;
+}
+$('#authCancel').onclick = () => authWait?.rej(new Error('Login do Google cancelado. Clique de novo quando quiser entrar.'));
+$('#authRetry').onclick = () => authWait?.tc.requestAccessToken();
 function login(){
-  return new Promise((res,rej)=>{
+  if(authWait) return authWait.p; // já tem uma janela de login aberta: espera a mesma
+  let t1, t2;
+  const p = new Promise((res0,rej0)=>{
+    const end = () => { clearTimeout(t1); clearTimeout(t2); authWait=null; authBar(false); $('#authRetry').classList.add('hide'); };
+    const res = v => { end(); res0(v); }, rej = e => { end(); rej0(e); };
+    authWait = {res, rej};
     if(!window.google?.accounts?.oauth2){ loadGis().catch(()=>{}); return rej(fail(navigator.onLine===false ? OFFLINE : 'O login do Google ainda está carregando. Espere alguns segundos e tente de novo.')); }
     const tc = google.accounts.oauth2.initTokenClient({ client_id:clientId(), scope:SCOPE,
       callback: async r => { if(r.error) return rej(new Error('O Google recusou: '+(r.error_description||r.error)));
@@ -696,8 +713,14 @@ function login(){
         renderAuth(); renderQuota(); res(auth); },
       error_callback: e => rej(new Error(e.type==='popup_closed'?'Login cancelado.':e.type==='popup_failed_to_open'?'O navegador bloqueou a janela de login. Libere pop-ups para este site.':'Falha no login: '+(e.message||e.type)))
     });
+    authWait.tc = tc;
+    authBar(true, 'Esperando o login do Google… Termine na janela do Google para continuar.');
+    t1 = setTimeout(()=>{ authBar(true, 'O login do Google não respondeu. A janela pode ter sido bloqueada pelo navegador ou ficado atrás desta. Libere pop-ups para este site e clique em “Tentar de novo”.'); $('#authRetry').classList.remove('hide'); }, 15000);
+    t2 = setTimeout(()=>rej(new Error('O login do Google não respondeu. Libere pop-ups para este site e tente de novo. Se a janela do Google mostrar um erro de acesso, este endereço ainda não foi autorizado no login: avise o suporte da Umbra.')), 180000);
     tc.requestAccessToken();
   });
+  if(authWait) authWait.p = p;
+  return p;
 }
 function logout(){ if(auth && window.google?.accounts?.oauth2) try{ google.accounts.oauth2.revoke(auth.token,()=>{}); }catch{} auth=null; try{ sessionStorage.removeItem('sorge.auth'); }catch{} renderAuth(); toast('Você saiu da conta do Google'); }
 function renderAuth(){
@@ -1158,8 +1181,9 @@ $('#dBtn').onclick = runDossier;
 $('#dIn').addEventListener('keydown', e=>{ if(e.key==='Enter') runDossier(); });
 async function runDossier(){
   const ref = parseChannel($('#dIn').value);
-  if(!ref){ toast('Cole o link ou o @ do canal'); return; }
+  if(!ref){ $('#dOut').innerHTML = errBox(fail('Cole o link, o @ ou o ID do canal no campo acima para abrir o dossiê.')); $('#dIn').focus(); return; }
   try{
+    $('#dOut').innerHTML = '';
     if(!cacheGet('d|'+JSON.stringify(ref))) await ensureAuth();
     busy(true); $('#dOut').innerHTML = loading('Montando o dossiê…');
     curDossier = await loadDossier(ref);
